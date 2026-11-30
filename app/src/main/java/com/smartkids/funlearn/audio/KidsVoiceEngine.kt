@@ -36,11 +36,61 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
         }
     }
 
+    /**
+     * Cleans emojis and mathematical symbols into child-friendly spoken words so Android TTS
+     * never speaks out robot labels like "red apple 1, red apple 1 plus red apple 1".
+     * E.g. "🍎🍎 plus 🍎🍎🍎" becomes "2 apples plus 3 apples".
+     */
+    fun cleanTextForSpeech(input: String): String {
+        var text = input
+            .replace("🍎🍎🍎", "3 apples")
+            .replace("🍎🍎", "2 apples")
+            .replace("🍎", "apple")
+            .replace("⭐⭐⭐⭐", "4 stars")
+            .replace("⭐⭐", "2 stars")
+            .replace("⭐", "star")
+            .replace("🎈🎈🎈🎈🎈", "5 balloons")
+            .replace("🎈🎈", "2 balloons")
+            .replace("🎈", "balloon")
+            .replace("🍬🍬🍬🍬🍬🍬🍬", "7 candies")
+            .replace("🍬🍬🍬", "3 candies")
+            .replace("🍬", "candy")
+            .replace("➕", " plus ")
+            .replace("➖", " minus ")
+            .replace("✖️", " times ")
+            .replace("➗", " divided by ")
+
+        // Remove any remaining raw emoji / pictorial code points that confuse TTS
+        val sb = StringBuilder()
+        var i = 0
+        while (i < text.length) {
+            val cp = text.codePointAt(i)
+            val charCount = Character.charCount(cp)
+            val isEmoji = (cp in 0x1F300..0x1FAFF) ||
+                    (cp in 0x2600..0x27BF) ||
+                    (cp in 0xFE00..0xFE0F) ||
+                    (cp in 0x1F900..0x1F9FF) ||
+                    (cp in 0x1F600..0x1F64F)
+            if (!isEmoji) {
+                sb.appendCodePoint(cp)
+            }
+            i += charCount
+        }
+
+        return sb.toString().replace(Regex("\\s+"), " ").trim()
+    }
+
     fun speakCute(text: String, onComplete: (() -> Unit)? = null) {
         if (!isTtsReady || tts == null) {
             if (onComplete != null) {
                 mainHandler.postDelayed({ onComplete() }, 1000)
             }
+            return
+        }
+
+        val speechText = cleanTextForSpeech(text)
+        if (speechText.isBlank()) {
+            onComplete?.invoke()
             return
         }
         
@@ -57,9 +107,9 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
                     mainHandler.post { onComplete() }
                 }
             })
-            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+            tts?.speak(speechText, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
         } else {
-            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, null)
+            tts?.speak(speechText, TextToSpeech.QUEUE_FLUSH, null, null)
         }
     }
 

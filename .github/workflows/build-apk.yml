@@ -101,9 +101,11 @@ jobs:
           files: |
             Baby-Tution.apk
             Baby-Tution-debug.apk
-          title: "Baby Tution v1.5.0 🎈⭐"
+          title: "Baby Tution v1.5.1 🎈⭐"
           body: |
-            ## 🎈 Baby Tution Android APK (v1.5.0)
+            ## 🎈 Baby Tution Android APK (v1.5.1)
+            - 🧮 **Fixed Math Voice Pronunciation:** Math addition/subtraction now speaks natural quantities like `"2 apples plus 3 apples! Two plus three equals what?"` instead of raw TTS emoji repetitions!
+            - 🗣️ **Smart Voice Sanitizer:** Automatically filters emojis and translates pictorial math symbols into crisp kid-friendly speech!
             - 🎬 **Animated Cartoon Object Theater:** Tap any letter/huroof to open a full animated stage! Flying planes (✈️), crawling ants (🐜), bouncing apples (🍎), and zooming cars (🚗)!
             - 🗣️ **Synchronized Phonics & Auto-Next:** Voice spells each object letter-by-letter, and automatically transitions to the next object when spelling finishes!
             - 🔄 **Bottom Navigation Controls:** Back (`←`) and Voice (`🔊`) buttons shifted to the bottom bar for comfortable kid thumbs!
@@ -112,6 +114,4 @@ jobs:
             - 🅰️ **English ABC LTR Fixed:** English letters strictly start from LEFT side (A on left, B in middle, C on right)!
             - 🔢 **Numbers 123 LTR Fixed:** Numbers strictly start from LEFT side (1 on left, 2 in middle, 3 on right)!
             - ✍️ **Fill in the Blanks:** English spellings, Urdu huroof, and number sequences!
-            - 🧮 **Math Operations (+, -, ×, ÷):** Visual arithmetic with apples, candies, balloons!
-            - 🎮 **Expanded IQ Quiz Game:** Multi-category questions with scores and celebrations!
             - 🔒 **100% Kid-Safe & Offline:** Zero internet permissions, zero device permissions!
