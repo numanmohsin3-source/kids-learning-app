@@ -34,6 +34,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -43,8 +44,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -170,27 +173,29 @@ fun NumbersScreen(
                 }
             }
 
-            // Grid of Numbers
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                itemsIndexed(displayedNumbers) { index, item ->
-                    BouncingLetterTile(
-                        primaryText = item.number.toString(),
-                        secondaryText = "${item.englishName} (${item.urduName})",
-                        emoji = if (item.number <= 20) item.countingEmoji else item.urduNumber,
-                        colorHex = item.colorHex,
-                        index = index,
-                        onClick = {
-                            voiceEngine.playPopSound()
-                            voiceEngine.speakCute(item.speechPhrase)
-                            selectedNumber = item
-                        }
-                    )
+            // Grid of Numbers (Left-to-Right LTR)
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(3),
+                    contentPadding = PaddingValues(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    itemsIndexed(displayedNumbers) { index, item ->
+                        BouncingLetterTile(
+                            primaryText = item.number.toString(),
+                            secondaryText = "${item.englishName} (${item.urduName})",
+                            emoji = if (item.number <= 20) item.countingEmoji else item.urduNumber,
+                            colorHex = item.colorHex,
+                            index = index,
+                            onClick = {
+                                voiceEngine.playPopSound()
+                                voiceEngine.speakCute(item.speechPhrase)
+                                selectedNumber = item
+                            }
+                        )
+                    }
                 }
             }
         }
