@@ -138,8 +138,7 @@ fun AbcScreen(
                         index = index,
                         onClick = {
                             voiceEngine.playPopSound()
-                            val itemsListText = item.items.joinToString(", ") { it.name }
-                            voiceEngine.speakCute("${item.letter}! ${item.letter} for ${item.word}! Also $itemsListText!")
+                            voiceEngine.spellEnglishWord(item.letter, item.word)
                             selectedLetter = item
                         }
                     )
@@ -157,10 +156,10 @@ fun AbcScreen(
                 items = letterItem.items,
                 onItemTapped = { obj ->
                     voiceEngine.playPopSound()
-                    voiceEngine.speakCute(obj.soundPhrase)
+                    voiceEngine.spellItemWord(obj.name)
                 },
                 onRepeatSound = {
-                    voiceEngine.speakCute("${letterItem.letter}! ${letterItem.letter} for ${letterItem.word}!")
+                    voiceEngine.spellEnglishWord(letterItem.letter, letterItem.word)
                 },
                 onDismiss = {
                     voiceEngine.playPopSound()

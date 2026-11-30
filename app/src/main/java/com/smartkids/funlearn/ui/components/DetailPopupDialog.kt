@@ -1,7 +1,10 @@
 package com.smartkids.funlearn.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -59,16 +62,18 @@ fun DetailPopupDialog(
 ) {
     val baseColor = Color(colorHex)
     val lightBg = Color(
-        red = (baseColor.red * 0.15f + 0.85f).coerceAtMost(1f),
-        green = (baseColor.green * 0.15f + 0.85f).coerceAtMost(1f),
-        blue = (baseColor.blue * 0.15f + 0.85f).coerceAtMost(1f)
+        red = (baseColor.red * 0.12f + 0.88f).coerceAtMost(1f),
+        green = (baseColor.green * 0.12f + 0.88f).coerceAtMost(1f),
+        blue = (baseColor.blue * 0.12f + 0.88f).coerceAtMost(1f)
     )
+
+    var currentActiveItem by remember { mutableStateOf<KidObject?>(items.firstOrNull()) }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(6.dp),
             shape = RoundedCornerShape(32.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
             elevation = CardDefaults.cardElevation(defaultElevation = 16.dp)
@@ -77,7 +82,7 @@ fun DetailPopupDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(lightBg)
-                    .padding(20.dp),
+                    .padding(18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Top Row: Repeat sound button & Close button
@@ -100,7 +105,7 @@ fun DetailPopupDialog(
                     }
 
                     Text(
-                        text = "Tap to Learn! 🎈",
+                        text = "🔤 Spells & Words! ⭐",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = baseColor
@@ -120,12 +125,12 @@ fun DetailPopupDialog(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // Big Center Letter & Main Emoji
                 Box(
                     modifier = Modifier
-                        .size(110.dp)
+                        .size(100.dp)
                         .background(
                             brush = Brush.radialGradient(
                                 colors = listOf(Color.White, baseColor.copy(alpha = 0.35f))
@@ -137,53 +142,105 @@ fun DetailPopupDialog(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             text = primaryEmoji,
-                            fontSize = 32.sp
+                            fontSize = 30.sp
                         )
                         Text(
                             text = titleLetter,
-                            fontSize = 42.sp,
+                            fontSize = 38.sp,
                             fontWeight = FontWeight.Black,
                             color = baseColor
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
                     text = subtitle,
-                    fontSize = 20.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF2C3E50),
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(18.dp))
+                // Active Spelled-out Banner Box
+                currentActiveItem?.let { active ->
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 10.dp, horizontal = 14.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = "🗣️ Learn the Spelling:",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.Gray
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Text(text = active.emoji, fontSize = 24.sp)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = active.name,
+                                    fontSize = 19.sp,
+                                    fontWeight = FontWeight.Black,
+                                    color = baseColor
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(4.dp))
+                            // Large letter-by-letter badges
+                            Text(
+                                text = active.spelling,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Black,
+                                color = Color(0xFFD63031),
+                                letterSpacing = 2.sp
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = "Words that start with this: 🌟",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.DarkGray
+                    text = "Tap any object to hear spelling & voice! 👇",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF636E72)
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 // Horizontal list of interactive illustrated items
                 LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     items(items) { item ->
                         InteractiveItemCard(
                             item = item,
                             accentColor = baseColor,
-                            onClick = { onItemTapped(item) }
+                            isSelected = currentActiveItem?.name == item.name,
+                            onClick = {
+                                currentActiveItem = item
+                                onItemTapped(item)
+                            }
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
                 Button(
                     onClick = onDismiss,
@@ -191,7 +248,7 @@ fun DetailPopupDialog(
                     shape = RoundedCornerShape(20.dp),
                     modifier = Modifier
                         .fillMaxWidth(0.7f)
-                        .height(48.dp)
+                        .height(46.dp)
                 ) {
                     Text(
                         text = "Awesome! ⭐",
@@ -209,6 +266,7 @@ fun DetailPopupDialog(
 fun InteractiveItemCard(
     item: KidObject,
     accentColor: Color,
+    isSelected: Boolean,
     onClick: () -> Unit
 ) {
     var isTapped by remember { mutableStateOf(false) }
@@ -220,29 +278,29 @@ fun InteractiveItemCard(
 
     Surface(
         modifier = Modifier
-            .size(92.dp, 105.dp)
+            .size(90.dp, 100.dp)
             .scale(scale)
             .clickable {
                 isTapped = true
                 onClick()
             },
         shape = RoundedCornerShape(20.dp),
-        color = Color.White,
-        shadowElevation = 4.dp
+        color = if (isSelected) accentColor.copy(alpha = 0.15f) else Color.White,
+        shadowElevation = if (isSelected) 6.dp else 3.dp
     ) {
         Column(
-            modifier = Modifier.padding(6.dp),
+            modifier = Modifier.padding(4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Text(
                 text = item.emoji,
-                fontSize = 32.sp
+                fontSize = 28.sp
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = item.name,
-                fontSize = 12.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 color = accentColor,
                 textAlign = TextAlign.Center,

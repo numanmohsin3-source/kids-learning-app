@@ -26,8 +26,8 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
             tts?.apply {
                 // Pitch 1.35f gives a cute, sweet cartoon voice kids love!
                 setPitch(1.35f)
-                // Speech rate 0.88f ensures words are clear and easy for kids to follow
-                setSpeechRate(0.88f)
+                // Speech rate 0.85f ensures letters and spellings are distinct and easy for children to repeat
+                setSpeechRate(0.85f)
                 language = Locale.US
             }
         }
@@ -53,6 +53,23 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
         } else {
             tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, null)
         }
+    }
+
+    /**
+     * Speeds out letter-by-letter spelling out loud for child phonics memorization!
+     * E.g. "A for Apple! Let's spell it: A. P. P. L. E. Apple!"
+     */
+    fun spellEnglishWord(letter: String, word: String, onComplete: (() -> Unit)? = null) {
+        val spelled = word.uppercase().filter { it.isLetter() }.map { it.toString() }.joinToString(". ")
+        val phrase = "$letter for $word! Let's spell it: $spelled. $word!"
+        speakCute(phrase, onComplete)
+    }
+
+    fun spellItemWord(word: String, onComplete: (() -> Unit)? = null) {
+        val cleanWord = word.trim()
+        val spelled = cleanWord.uppercase().filter { it.isLetter() }.map { it.toString() }.joinToString(". ")
+        val phrase = "$cleanWord! Let's spell: $spelled. $cleanWord!"
+        speakCute(phrase, onComplete)
     }
 
     fun playPopSound() {

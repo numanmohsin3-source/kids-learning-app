@@ -1,6 +1,7 @@
 package com.smartkids.funlearn.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
@@ -17,14 +18,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -38,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -46,9 +54,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smartkids.funlearn.audio.KidsVoiceEngine
-import com.smartkids.funlearn.data.AlphabetData
-import com.smartkids.funlearn.data.AlphabetLetter
-import kotlin.random.Random
+import com.smartkids.funlearn.data.QuestionCategory
+import com.smartkids.funlearn.data.QuizBank
+import com.smartkids.funlearn.data.QuizQuestion
 
 @Composable
 fun QuizGameScreen(
@@ -56,40 +64,50 @@ fun QuizGameScreen(
     onBack: () -> Unit
 ) {
     var score by remember { mutableIntStateOf(0) }
-    var currentTarget by remember { mutableStateOf<AlphabetLetter?>(null) }
-    var options by remember { mutableStateOf<List<AlphabetLetter>>(emptyList()) }
-    var showSuccessAnimation by remember { mutableStateOf(false) }
+    var selectedCategory by remember { mutableStateOf<QuestionCategory?>(null) } // null = All Mixed
+    var currentQuestion by remember { mutableStateOf<QuizQuestion?>(null) }
+    var answeredCorrectly by remember { mutableStateOf(false) }
+    var selectedOption by remember { mutableStateOf<String?>(null) }
 
-    fun generateNewQuestion() {
-        showSuccessAnimation = false
-        val allLetters = AlphabetData.letters
-        val target = allLetters[Random.nextInt(allLetters.size)]
-        currentTarget = target
-
-        val wrongs = allLetters.filter { it.letter != target.letter }.shuffled().take(3)
-        options = (wrongs + target).shuffled()
-
-        voiceEngine.speakCute("Find the letter ${target.letter}! ${target.letter} for ${target.word}!")
+    fun pickNewQuestion() {
+        answeredCorrectly = false
+        selectedOption = null
+        val pool = if (selectedCategory == null) {
+            QuizBank.allQuestions
+        } else {
+            QuizBank.allQuestions.filter { it.category == selectedCategory }
+        }
+        val nextQ = pool.shuffled().firstOrNull { it.id != currentQuestion?.id } ?: pool.firstOrNull()
+        currentQuestion = nextQ
+        nextQ?.let {
+            voiceEngine.speakCute(it.promptVoice)
+        }
     }
 
-    LaunchedEffect(Unit) {
-        generateNewQuestion()
+    LaunchedEffect(selectedCategory) {
+        pickNewQuestion()
     }
+
+    val optionColors = listOf(
+        0xFFFF6B6B, 0xFF48DBFB, 0xFF1DD1A1, 0xFFFECA57
+    )
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(Color(0xFFE0F7FA), Color(0xFFFFF9C4), Color(0xFFFFEBEE))
+                    colors = listOf(Color(0xFFE8F0FE), Color(0xFFFFF9E6), Color(0xFFFFECEC))
                 )
             )
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Top Bar
+            // Top App Bar
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.White,
@@ -119,14 +137,14 @@ fun QuizGameScreen(
                     }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(text = "⭐ Score: ", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.Gray)
+                        Text(text = "⭐ Score: ", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.Gray)
                         Text(text = "$score", fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color(0xFF6C5CE7))
                     }
 
                     IconButton(
                         onClick = {
                             voiceEngine.playPopSound()
-                            generateNewQuestion()
+                            pickNewQuestion()
                         },
                         modifier = Modifier
                             .size(42.dp)
@@ -134,20 +152,59 @@ fun QuizGameScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
-                            contentDescription = "New Question",
+                            contentDescription = "Next Question",
                             tint = Color(0xFF2D3436)
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // Question Banner
-            currentTarget?.let { target ->
+            // Category Filter Bar
+            LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item {
+                    FilterChip(
+                        selected = selectedCategory == null,
+                        onClick = {
+                            voiceEngine.playPopSound()
+                            selectedCategory = null
+                        },
+                        label = { Text("🌟 All IQ Topics") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Color(0xFF6C5CE7),
+                            selectedLabelColor = Color.White
+                        )
+                    )
+                }
+                items(QuestionCategory.values()) { cat ->
+                    FilterChip(
+                        selected = selectedCategory == cat,
+                        onClick = {
+                            voiceEngine.playPopSound()
+                            selectedCategory = cat
+                        },
+                        label = { Text("${cat.badge} ${cat.title}") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Color(cat.colorHex),
+                            selectedLabelColor = Color.White
+                        )
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Main Question Card
+            currentQuestion?.let { q ->
                 Card(
                     modifier = Modifier
-                        .fillMaxWidth(0.9f)
+                        .fillMaxWidth(0.92f)
                         .shadow(8.dp, RoundedCornerShape(26.dp)),
                     colors = CardDefaults.cardColors(containerColor = Color.White),
                     shape = RoundedCornerShape(26.dp)
@@ -155,41 +212,70 @@ fun QuizGameScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(20.dp),
+                            .padding(18.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(
-                            text = "Can you find this? 🎈",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF6C5CE7)
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
+                        // Category Badge
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = Color(q.category.colorHex).copy(alpha = 0.15f),
+                            modifier = Modifier.padding(bottom = 8.dp)
                         ) {
-                            Text(text = target.emoji, fontSize = 42.sp)
-                            Spacer(modifier = Modifier.width(12.dp))
                             Text(
-                                text = target.word,
-                                fontSize = 32.sp,
-                                fontWeight = FontWeight.Black,
-                                color = Color(0xFF2D3436)
+                                text = "${q.category.badge} ${q.category.title}",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(q.category.colorHex),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                             )
                         }
+
+                        // Big Visual Emoji / Hint
+                        Text(
+                            text = q.visualEmoji,
+                            fontSize = 38.sp,
+                            textAlign = TextAlign.Center
+                        )
+
+                        if (q.visualHint.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = q.visualHint,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Black,
+                                color = Color(0xFFE17055)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Text(
+                            text = q.questionText,
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.Black,
+                            color = Color(0xFF2C3E50),
+                            textAlign = TextAlign.Center
+                        )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        Text(
+                            text = q.questionUrdu,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF0984E3),
+                            textAlign = TextAlign.Center
+                        )
 
                         Spacer(modifier = Modifier.height(10.dp))
 
                         IconButton(
                             onClick = {
-                                voiceEngine.speakCute("Where is letter ${target.letter}?")
+                                voiceEngine.speakCute(q.promptVoice)
                             },
                             modifier = Modifier
-                                .size(44.dp)
-                                .background(Color(0xFF6C5CE7), CircleShape)
+                                .size(40.dp)
+                                .background(Color(q.category.colorHex), CircleShape)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.VolumeUp,
@@ -199,123 +285,91 @@ fun QuizGameScreen(
                         }
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(26.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
-            // 4 Big Choice Balloons
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth(0.9f),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                val row1 = options.take(2)
-                val row2 = options.drop(2)
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                // 4 Interactive Choice Cards
+                Column(
+                    modifier = Modifier.fillMaxWidth(0.92f),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    row1.forEach { letter ->
-                        Box(modifier = Modifier.weight(1f)) {
-                            QuizBalloonCard(
-                                letter = letter,
-                                onSelect = {
-                                    if (letter.letter == currentTarget?.letter) {
-                                        voiceEngine.playCheerSound()
-                                        score += 10
-                                        showSuccessAnimation = true
-                                        voiceEngine.speakCute("Yay! Super job! You found ${letter.letter}!") {
-                                            generateNewQuestion()
-                                        }
-                                    } else {
-                                        voiceEngine.playWobbleSound()
-                                        voiceEngine.speakCute("Try again! Look for ${currentTarget?.letter}!")
+                    val pairs = q.options.chunked(2)
+                    pairs.forEachIndexed { rowIndex, rowOptions ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            rowOptions.forEachIndexed { colIndex, optionText ->
+                                val optIndex = rowIndex * 2 + colIndex
+                                val cardColor = Color(optionColors[optIndex % optionColors.size])
+                                val isSelected = selectedOption == optionText
+                                val isCorrect = optionText == q.correctAnswer
+
+                                val scale by animateFloatAsState(
+                                    targetValue = if (isSelected) 1.08f else 1f,
+                                    animationSpec = spring(),
+                                    label = "option_scale"
+                                )
+
+                                Surface(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(80.dp)
+                                        .scale(scale)
+                                        .shadow(4.dp, RoundedCornerShape(20.dp))
+                                        .clickable {
+                                            selectedOption = optionText
+                                            if (isCorrect) {
+                                                voiceEngine.playCheerSound()
+                                                score += 10
+                                                answeredCorrectly = true
+                                                voiceEngine.speakCute(q.explanationVoice) {
+                                                    // Auto advance after speaking
+                                                    pickNewQuestion()
+                                                }
+                                            } else {
+                                                voiceEngine.playWobbleSound()
+                                                voiceEngine.speakCute("Good try! Think again, little genius!")
+                                            }
+                                        },
+                                    shape = RoundedCornerShape(20.dp),
+                                    color = if (answeredCorrectly && isCorrect) Color(0xFF00B894) else cardColor
+                                ) {
+                                    Box(
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = optionText,
+                                            fontSize = if (optionText.length > 5) 16.sp else 26.sp,
+                                            fontWeight = FontWeight.Black,
+                                            color = Color.White,
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier.padding(horizontal = 6.dp)
+                                        )
                                     }
                                 }
-                            )
+                            }
                         }
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                Spacer(modifier = Modifier.height(16.dp))
+
+                AnimatedVisibility(
+                    visible = answeredCorrectly,
+                    enter = fadeIn() + scaleIn()
                 ) {
-                    row2.forEach { letter ->
-                        Box(modifier = Modifier.weight(1f)) {
-                            QuizBalloonCard(
-                                letter = letter,
-                                onSelect = {
-                                    if (letter.letter == currentTarget?.letter) {
-                                        voiceEngine.playCheerSound()
-                                        score += 10
-                                        showSuccessAnimation = true
-                                        voiceEngine.speakCute("Yay! Super job! You found ${letter.letter}!") {
-                                            generateNewQuestion()
-                                        }
-                                    } else {
-                                        voiceEngine.playWobbleSound()
-                                        voiceEngine.speakCute("Try again! Look for ${currentTarget?.letter}!")
-                                    }
-                                }
-                            )
-                        }
-                    }
+                    Text(
+                        text = "🎉 SUPER GENIUS! ⭐ +10 Points! 🏆",
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Black,
+                        color = Color(0xFF00B894),
+                        textAlign = TextAlign.Center
+                    )
                 }
-            }
 
-            Spacer(modifier = Modifier.height(20.dp))
-
-            AnimatedVisibility(
-                visible = showSuccessAnimation,
-                enter = fadeIn() + scaleIn(animationSpec = spring())
-            ) {
-                Text(
-                    text = "🎉 BRILLIANT! ⭐ +10 Points! 🎈",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Black,
-                    color = Color(0xFF00B894),
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun QuizBalloonCard(
-    letter: AlphabetLetter,
-    onSelect: () -> Unit
-) {
-    val baseColor = Color(letter.colorHex)
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(110.dp)
-            .shadow(6.dp, RoundedCornerShape(24.dp))
-            .clickable { onSelect() },
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = baseColor)
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = letter.letter,
-                    fontSize = 44.sp,
-                    fontWeight = FontWeight.Black,
-                    color = Color.White
-                )
-                Text(
-                    text = letter.word,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White.copy(alpha = 0.95f)
-                )
+                Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }

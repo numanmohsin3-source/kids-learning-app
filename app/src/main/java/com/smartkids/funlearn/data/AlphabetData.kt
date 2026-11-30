@@ -3,7 +3,8 @@ package com.smartkids.funlearn.data
 data class KidObject(
     val name: String,
     val emoji: String,
-    val soundPhrase: String
+    val soundPhrase: String,
+    val spelling: String = name.uppercase().filter { it.isLetter() }.map { it.toString() }.joinToString(" - ")
 )
 
 data class AlphabetLetter(

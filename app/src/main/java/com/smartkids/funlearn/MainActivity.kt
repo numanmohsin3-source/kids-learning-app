@@ -2,24 +2,26 @@ package com.smartkids.funlearn
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import com.smartkids.funlearn.audio.KidsVoiceEngine
+import com.smartkids.funlearn.ui.components.KidsBottomNavBar
 import com.smartkids.funlearn.ui.screens.AbcScreen
-import com.smartkids.funlearn.ui.screens.HomeScreen
 import com.smartkids.funlearn.ui.screens.NumbersScreen
 import com.smartkids.funlearn.ui.screens.QuizGameScreen
 import com.smartkids.funlearn.ui.screens.UrduScreen
 import com.smartkids.funlearn.ui.theme.KidsFunLearnTheme
 
 enum class Screen {
-    HOME,
     ABC,
     URDU,
     NUMBERS,
@@ -50,7 +52,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun KidsAppNavigation(voiceEngine: KidsVoiceEngine) {
-    var currentScreen by remember { mutableStateOf(Screen.HOME) }
+    var currentScreen by remember { mutableStateOf(Screen.ABC) }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -58,35 +60,37 @@ fun KidsAppNavigation(voiceEngine: KidsVoiceEngine) {
         }
     }
 
-    // Handle Android system back button
-    BackHandler(enabled = currentScreen != Screen.HOME) {
-        voiceEngine.stopSpeaking()
-        currentScreen = Screen.HOME
-    }
-
-    when (currentScreen) {
-        Screen.HOME -> HomeScreen(
-            voiceEngine = voiceEngine,
-            onNavigateAbc = { currentScreen = Screen.ABC },
-            onNavigateUrdu = { currentScreen = Screen.URDU },
-            onNavigateNumbers = { currentScreen = Screen.NUMBERS },
-            onNavigateQuiz = { currentScreen = Screen.QUIZ }
-        )
-        Screen.ABC -> AbcScreen(
-            voiceEngine = voiceEngine,
-            onBack = { currentScreen = Screen.HOME }
-        )
-        Screen.URDU -> UrduScreen(
-            voiceEngine = voiceEngine,
-            onBack = { currentScreen = Screen.HOME }
-        )
-        Screen.NUMBERS -> NumbersScreen(
-            voiceEngine = voiceEngine,
-            onBack = { currentScreen = Screen.HOME }
-        )
-        Screen.QUIZ -> QuizGameScreen(
-            voiceEngine = voiceEngine,
-            onBack = { currentScreen = Screen.HOME }
-        )
+    Scaffold(
+        bottomBar = {
+            KidsBottomNavBar(
+                currentScreen = currentScreen,
+                onTabSelected = { selected ->
+                    voiceEngine.stopSpeaking()
+                    voiceEngine.playPopSound()
+                    currentScreen = selected
+                }
+            )
+        }
+    ) { innerPadding ->
+        Box(modifier = Modifier.padding(innerPadding)) {
+            when (currentScreen) {
+                Screen.ABC -> AbcScreen(
+                    voiceEngine = voiceEngine,
+                    onBack = { currentScreen = Screen.ABC }
+                )
+                Screen.URDU -> UrduScreen(
+                    voiceEngine = voiceEngine,
+                    onBack = { currentScreen = Screen.ABC }
+                )
+                Screen.NUMBERS -> NumbersScreen(
+                    voiceEngine = voiceEngine,
+                    onBack = { currentScreen = Screen.ABC }
+                )
+                Screen.QUIZ -> QuizGameScreen(
+                    voiceEngine = voiceEngine,
+                    onBack = { currentScreen = Screen.ABC }
+                )
+            }
+        }
     }
 }

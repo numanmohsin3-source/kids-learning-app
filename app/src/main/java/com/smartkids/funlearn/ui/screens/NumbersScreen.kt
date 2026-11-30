@@ -240,7 +240,7 @@ fun NumberDetailDialog(
                 ) {
                     IconButton(
                         onClick = {
-                            voiceEngine.speakCute(item.speechPhrase)
+                            voiceEngine.spellEnglishWord(item.number.toString(), item.englishName)
                         },
                         modifier = Modifier
                             .size(42.dp)
@@ -303,6 +303,18 @@ fun NumberDetailDialog(
                     color = Color(0xFF2D3436),
                     textAlign = TextAlign.Center
                 )
+
+                val spellingLetters = item.englishName.uppercase().filter { it.isLetter() }.map { it.toString() }.joinToString(" - ")
+                if (spellingLetters.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "🔤 $spellingLetters",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Black,
+                        color = Color(0xFFD63031),
+                        letterSpacing = 1.sp
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
