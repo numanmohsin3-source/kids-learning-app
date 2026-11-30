@@ -85,7 +85,7 @@ fun HomeScreen(
                     .background(Color(0xFFFFD32A), CircleShape)
                     .clickable {
                         voiceEngine.playCheerSound()
-                        voiceEngine.speakCute("Welcome to Kids Fun Learn! Let's play and learn!")
+                        voiceEngine.speakCute("Welcome to Baby Tution! Let's play and learn!")
                     },
                 contentAlignment = Alignment.Center
             ) {
@@ -96,7 +96,7 @@ fun HomeScreen(
 
             Column {
                 Text(
-                    text = "Kids Fun Learn! 🎈",
+                    text = "Baby Tution! 🎈",
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Black,
                     color = Color(0xFF2C3E50)

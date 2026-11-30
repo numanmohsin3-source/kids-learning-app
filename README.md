@@ -1,6 +1,6 @@
-# Kids Fun Learn (Android App) 🎈⭐
+# Baby Tution (Android App) 🎈⭐
 
-Kids Fun Learn is a joyful, gamified, 100% offline educational app for children with high-pitch cute cartoon voice, bouncy wobble physics, and interactive visual learning.
+Baby Tution is a joyful, gamified, 100% offline educational app for children with high-pitch cute cartoon voice, bouncy wobble physics, letter-by-letter phonics spelling, fill-in-the-blanks, math operations (+, -, ×, ÷), and interactive visual learning.
 
 ### 🌟 Key Features:
 1. **English ABC (A to Z):**

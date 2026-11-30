@@ -1,4 +1,4 @@
-name: Build Kids Fun Learn APK
+name: Build Baby Tution APK
 
 on:
   push:
@@ -78,14 +78,14 @@ jobs:
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Kids-Fun-Learn-Release-APK
+          name: Baby-Tution-Release-APK
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: Kids-Fun-Learn-Debug-APK
+          name: Baby-Tution-Debug-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -96,12 +96,17 @@ jobs:
           files: |
             app/build/outputs/apk/release/*.apk
             app/build/outputs/apk/debug/*.apk
-          title: "Kids Fun Learn v1.0.0 🎈⭐"
+          title: "Baby Tution v1.3.0 🎈⭐"
           body: |
-            ## 🎈 Kids Fun Learn Android APK (v1.0.0)
-            - 🅰️ **English ABC (A to Z):** Bouncing wobbling letters with cute voice & 4 illustrated items each!
+            ## 🎈 Baby Tution Android APK (v1.3.0)
+            - 📱 **Bottom Navigation Bar:** Shifted to bottom for thumb convenience (ABC, Urdu, 123, IQ Quiz)!
+            - 🅰️ **English ABC (A to Z):** Bouncing wobbling letters with cute voice & letter-by-letter phonics spelling!
             - 🌙 **Urdu Alphabets (ا سے ے):** Complete 37 letters with illustrated Urdu words!
             - 🔢 **Numbers 1 to 100:** Full English & Urdu counting!
             - 🧸 **1 to 20 Interactive Counting:** Stars, balloons, candies & toys!
+            - ✍️ **Fill in the Blanks:** Spelling, Urdu huroof & number sequence blanks!
+            - 🧮 **Math Operations (+, -, ×, ÷):** Visual arithmetic with apples, balloons, and candies!
+            - 🎮 **Balloon Pop IQ Quiz Game:** Multi-category brain-stimulating quiz with live score!
+            - 🔊 **100% Kid-Safe & Offline:** Zero internet required, zero ads, zero trackers!
             - 🎮 **Balloon Pop Quiz Game:** Fun letter & word finding game with celebration score!
             - 🔊 **100% Kid-Safe & Offline:** No internet required, no ads, no trackers!
