@@ -3,6 +3,8 @@ package com.smartkids.funlearn.audio
 import android.content.Context
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import java.util.Locale
@@ -11,6 +13,7 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
     private var tts: TextToSpeech? = TextToSpeech(context.applicationContext, this)
     private var isTtsReady = false
     private var toneGenerator: ToneGenerator? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     init {
         try {
@@ -34,7 +37,12 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
     }
 
     fun speakCute(text: String, onComplete: (() -> Unit)? = null) {
-        if (!isTtsReady || tts == null) return
+        if (!isTtsReady || tts == null) {
+            if (onComplete != null) {
+                mainHandler.postDelayed({ onComplete() }, 1000)
+            }
+            return
+        }
         
         tts?.stop()
         
@@ -43,10 +51,10 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
             tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {}
                 override fun onDone(utteranceId: String?) {
-                    onComplete()
+                    mainHandler.post { onComplete() }
                 }
                 override fun onError(utteranceId: String?) {
-                    onComplete()
+                    mainHandler.post { onComplete() }
                 }
             })
             tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
@@ -56,19 +64,26 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
     }
 
     /**
-     * Speeds out letter-by-letter spelling out loud for child phonics memorization!
-     * E.g. "A for Apple! Let's spell it: A. P. P. L. E. Apple!"
+     * Speaks out letter-by-letter spelling out loud for child phonics memorization!
+     * E.g. "A for Apple! Let's spell: A. P. P. L. E. Apple!"
      */
     fun spellEnglishWord(letter: String, word: String, onComplete: (() -> Unit)? = null) {
-        val spelled = word.uppercase().filter { it.isLetter() }.map { it.toString() }.joinToString(". ")
-        val phrase = "$letter for $word! Let's spell it: $spelled. $word!"
+        val cleanWord = word.trim()
+        val spelled = cleanWord.uppercase().filter { it.isLetter() }.map { it.toString() }.joinToString(". ")
+        val phrase = "$letter for $cleanWord! $spelled. $cleanWord!"
         speakCute(phrase, onComplete)
     }
 
-    fun spellItemWord(word: String, onComplete: (() -> Unit)? = null) {
+    fun spellItemWord(letter: String, word: String, onComplete: (() -> Unit)? = null) {
         val cleanWord = word.trim()
         val spelled = cleanWord.uppercase().filter { it.isLetter() }.map { it.toString() }.joinToString(". ")
-        val phrase = "$cleanWord! Let's spell: $spelled. $cleanWord!"
+        val phrase = "$letter for $cleanWord! $spelled. $cleanWord!"
+        speakCute(phrase, onComplete)
+    }
+
+    fun spellUrduItemWord(letter: String, word: String, onComplete: (() -> Unit)? = null) {
+        val cleanWord = word.trim()
+        val phrase = "$letter say $cleanWord!"
         speakCute(phrase, onComplete)
     }
 

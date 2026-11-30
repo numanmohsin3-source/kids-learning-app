@@ -101,17 +101,17 @@ jobs:
           files: |
             Baby-Tution.apk
             Baby-Tution-debug.apk
-          title: "Baby Tution v1.4.1 🎈⭐"
+          title: "Baby Tution v1.5.0 🎈⭐"
           body: |
-            ## 🎈 Baby Tution Android APK (v1.4.0)
-            - 🏠 **Restored Classic Home Screen:** Big friendly category cards on startup (No bottom bar)!
-            - 🌙 **Urdu RTL Layout Fixed:** Urdu letters now properly start from RIGHT side (Right-to-Left: ا on right, ب in middle, پ on left)!
+            ## 🎈 Baby Tution Android APK (v1.5.0)
+            - 🎬 **Animated Cartoon Object Theater:** Tap any letter/huroof to open a full animated stage! Flying planes (✈️), crawling ants (🐜), bouncing apples (🍎), and zooming cars (🚗)!
+            - 🗣️ **Synchronized Phonics & Auto-Next:** Voice spells each object letter-by-letter, and automatically transitions to the next object when spelling finishes!
+            - 🔄 **Bottom Navigation Controls:** Back (`←`) and Voice (`🔊`) buttons shifted to the bottom bar for comfortable kid thumbs!
+            - 🏠 **Classic Home Screen:** Friendly category cards on startup without permanent bottom tabs!
+            - 🌙 **Urdu RTL Layout Fixed:** Urdu letters strictly start from RIGHT side (Right-to-Left: ا on right, ب in middle, پ on left)!
             - 🅰️ **English ABC LTR Fixed:** English letters strictly start from LEFT side (A on left, B in middle, C on right)!
             - 🔢 **Numbers 123 LTR Fixed:** Numbers strictly start from LEFT side (1 on left, 2 in middle, 3 on right)!
-            - 🗣️ **Letter-by-Letter Phonics Spelling:** Voice spells out words (A. P. P. L. E. Apple!)!
-            - ✍️ **Fill in the Blanks:** English spellings, Urdu huroof, and number series!
+            - ✍️ **Fill in the Blanks:** English spellings, Urdu huroof, and number sequences!
             - 🧮 **Math Operations (+, -, ×, ÷):** Visual arithmetic with apples, candies, balloons!
             - 🎮 **Expanded IQ Quiz Game:** Multi-category questions with scores and celebrations!
             - 🔒 **100% Kid-Safe & Offline:** Zero internet permissions, zero device permissions!
-            - 🎮 **Balloon Pop Quiz Game:** Fun letter & word finding game with celebration score!
-            - 🔊 **100% Kid-Safe & Offline:** No internet required, no ads, no trackers!

@@ -42,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -82,65 +83,30 @@ fun NumbersScreen(
             )
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Top App Bar
+            // Clean Top Header (Buttons moved to bottom per user request!)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.White,
                 shadowElevation = 4.dp
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .padding(vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    IconButton(
-                        onClick = {
-                            voiceEngine.playPopSound()
-                            onBack()
-                        },
-                        modifier = Modifier
-                            .size(44.dp)
-                            .background(Color(0xFFFDCB6E), CircleShape)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = Color.White
-                        )
-                    }
-
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "Numbers 1 to 100 🔢",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Black,
-                            color = Color(0xFF2C3E50)
-                        )
-                        Text(
-                            text = "۱ سے ۱۰۰ تک گنتی اور کھلونے",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFFE17055)
-                        )
-                    }
-
-                    IconButton(
-                        onClick = {
-                            voiceEngine.playCheerSound()
-                            voiceEngine.speakCute("1, 2, 3, 4, 5! Let's count all numbers!")
-                        },
-                        modifier = Modifier
-                            .size(44.dp)
-                            .background(Color(0xFFFF7675), CircleShape)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.VolumeUp,
-                            contentDescription = "Sound",
-                            tint = Color.White
-                        )
-                    }
+                    Text(
+                        text = "Numbers 1 to 100 🔢",
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Black,
+                        color = Color(0xFF2C3E50)
+                    )
+                    Text(
+                        text = "۱ سے ۱۰۰ تک گنتی اور کھلونے",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFE17055)
+                    )
                 }
             }
 
@@ -148,7 +114,7 @@ fun NumbersScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 val ranges = listOf("1 - 20 (🧸 Toys)", "21 - 50", "51 - 100")
@@ -180,7 +146,9 @@ fun NumbersScreen(
                     contentPadding = PaddingValues(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
                 ) {
                     itemsIndexed(displayedNumbers) { index, item ->
                         BouncingLetterTile(
@@ -191,9 +159,75 @@ fun NumbersScreen(
                             index = index,
                             onClick = {
                                 voiceEngine.playPopSound()
-                                voiceEngine.speakCute(item.speechPhrase)
+                                voiceEngine.spellEnglishWord(item.number.toString(), item.englishName)
                                 selectedNumber = item
                             }
+                        )
+                    }
+                }
+            }
+
+            // Bottom Navigation & Sound Control Bar (Shifted to bottom!)
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(12.dp, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
+                color = Color.White,
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Back Button (Bottom Left)
+                    IconButton(
+                        onClick = {
+                            voiceEngine.playPopSound()
+                            onBack()
+                        },
+                        modifier = Modifier
+                            .size(50.dp)
+                            .background(Color(0xFFFDCB6E), CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color.White,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
+
+                    Surface(
+                        color = Color(0xFFFFF9E6),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text(
+                            text = "⭐ Baby Tution 123 🔢",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Black,
+                            color = Color(0xFFE17055),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                        )
+                    }
+
+                    // Count along sound button (Bottom Right)
+                    IconButton(
+                        onClick = {
+                            voiceEngine.playCheerSound()
+                            voiceEngine.speakCute("1, 2, 3, 4, 5! Let's count all numbers together!")
+                        },
+                        modifier = Modifier
+                            .size(50.dp)
+                            .background(Color(0xFFFF7675), CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.VolumeUp,
+                            contentDescription = "Sound",
+                            tint = Color.White,
+                            modifier = Modifier.size(26.dp)
                         )
                     }
                 }

@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -42,8 +43,8 @@ import androidx.compose.ui.unit.sp
 import com.smartkids.funlearn.audio.KidsVoiceEngine
 import com.smartkids.funlearn.data.AlphabetData
 import com.smartkids.funlearn.data.AlphabetLetter
+import com.smartkids.funlearn.ui.components.AnimatedObjectTheater
 import com.smartkids.funlearn.ui.components.BouncingLetterTile
-import com.smartkids.funlearn.ui.components.DetailPopupDialog
 
 @Composable
 fun AbcScreen(
@@ -62,65 +63,30 @@ fun AbcScreen(
             )
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Top App Bar
+            // Clean Top Header (Buttons moved to bottom per user request!)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.White,
                 shadowElevation = 4.dp
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .padding(vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    IconButton(
-                        onClick = {
-                            voiceEngine.playPopSound()
-                            onBack()
-                        },
-                        modifier = Modifier
-                            .size(44.dp)
-                            .background(Color(0xFFFF7675), CircleShape)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = Color.White
-                        )
-                    }
-
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "English ABC 🍎",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Black,
-                            color = Color(0xFF2C3E50)
-                        )
-                        Text(
-                            text = "Tap any letter to hear words!",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = Color(0xFF636E72)
-                        )
-                    }
-
-                    IconButton(
-                        onClick = {
-                            voiceEngine.playCheerSound()
-                            voiceEngine.speakCute("A B C D E F G! Sing along with me!")
-                        },
-                        modifier = Modifier
-                            .size(44.dp)
-                            .background(Color(0xFFFECA57), CircleShape)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.VolumeUp,
-                            contentDescription = "Song",
-                            tint = Color.White
-                        )
-                    }
+                    Text(
+                        text = "English ABC 🍎",
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Black,
+                        color = Color(0xFF2C3E50)
+                    )
+                    Text(
+                        text = "Tap any letter to see magical moving objects!",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFFE17055)
+                    )
                 }
             }
 
@@ -131,7 +97,9 @@ fun AbcScreen(
                     contentPadding = PaddingValues(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
                 ) {
                     itemsIndexed(AlphabetData.letters) { index, item ->
                         BouncingLetterTile(
@@ -142,32 +110,88 @@ fun AbcScreen(
                             index = index,
                             onClick = {
                                 voiceEngine.playPopSound()
-                                voiceEngine.spellEnglishWord(item.letter, item.word)
                                 selectedLetter = item
                             }
                         )
                     }
                 }
             }
+
+            // Bottom Navigation & Sound Control Bar (Shifted to bottom!)
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(12.dp, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
+                color = Color.White,
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Back Button (Bottom Left)
+                    IconButton(
+                        onClick = {
+                            voiceEngine.playPopSound()
+                            onBack()
+                        },
+                        modifier = Modifier
+                            .size(50.dp)
+                            .background(Color(0xFFFF7675), CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color.White,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
+
+                    Surface(
+                        color = Color(0xFFFFECEC),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text(
+                            text = "⭐ Baby Tution ABC 🎈",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Black,
+                            color = Color(0xFFD63031),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                        )
+                    }
+
+                    // Sound / Sing Along Button (Bottom Right)
+                    IconButton(
+                        onClick = {
+                            voiceEngine.playCheerSound()
+                            voiceEngine.speakCute("A B C D E F G! Sing along with me!")
+                        },
+                        modifier = Modifier
+                            .size(50.dp)
+                            .background(Color(0xFFFECA57), CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.VolumeUp,
+                            contentDescription = "Song",
+                            tint = Color.White,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
+                }
+            }
         }
 
-        // Detail Popup Modal when a letter is tapped
+        // Animated Object Theater Dialog on Letter Click!
         selectedLetter?.let { letterItem ->
-            DetailPopupDialog(
-                titleLetter = "${letterItem.letter} ${letterItem.lowerLetter}",
-                subtitle = "${letterItem.letter} for ${letterItem.word} ${letterItem.emoji}",
-                primaryEmoji = letterItem.emoji,
+            AnimatedObjectTheater(
+                letter = letterItem.letter,
+                objects = letterItem.items,
                 colorHex = letterItem.colorHex,
-                items = letterItem.items,
-                onItemTapped = { obj ->
-                    voiceEngine.playPopSound()
-                    voiceEngine.spellItemWord(obj.name)
-                },
-                onRepeatSound = {
-                    voiceEngine.spellEnglishWord(letterItem.letter, letterItem.word)
-                },
+                voiceEngine = voiceEngine,
                 onDismiss = {
-                    voiceEngine.playPopSound()
                     selectedLetter = null
                 }
             )
