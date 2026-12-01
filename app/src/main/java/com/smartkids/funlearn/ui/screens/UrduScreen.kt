@@ -105,7 +105,7 @@ fun UrduScreen(
                     itemsIndexed(UrduAlphabetData.letters) { index, item ->
                         BouncingLetterTile(
                             primaryText = item.letter,
-                            secondaryText = "${item.nameRoman} (${item.primaryWord})",
+                            secondaryText = "${item.nameUrdu} (${item.primaryWord})",
                             emoji = item.primaryEmoji,
                             colorHex = item.colorHex,
                             index = index,
@@ -168,7 +168,11 @@ fun UrduScreen(
                     IconButton(
                         onClick = {
                             voiceEngine.playCheerSound()
-                            voiceEngine.speakCute("Alif, Bay, Pay, Tay, Ttay! Urdu Huroof-e-Tahajji!")
+                            voiceEngine.speakUrduHaroof(
+                                letterNameUrdu = "",
+                                wordUrdu = "الف، بے، پے، تے، ٹے! اردو حروفِ تہجی سیکھیں!",
+                                fallbackRomanPhrase = "Alif, Bay, Pay, Tay, Ttay! Urdu Huroof-e-Tahajji!"
+                            )
                         },
                         modifier = Modifier
                             .size(50.dp)
@@ -185,13 +189,15 @@ fun UrduScreen(
             }
         }
 
-        // Animated Object Theater Dialog for Urdu Letter
+        // Animated Object Theater Dialog for Urdu Letter (Pure Urdu Haroof - NO Spelling!)
         selectedLetter?.let { letterItem ->
             val mappedItems = letterItem.items.map {
                 KidObject(
-                    name = "${it.nameRoman} (${it.nameUrdu})",
+                    name = it.nameUrdu,
                     emoji = it.emoji,
-                    soundPhrase = it.phrase
+                    soundPhrase = it.phrase,
+                    urduWord = it.nameUrdu,
+                    romanWord = it.nameRoman
                 )
             }
 
@@ -200,6 +206,8 @@ fun UrduScreen(
                 objects = mappedItems,
                 colorHex = letterItem.colorHex,
                 voiceEngine = voiceEngine,
+                isUrdu = true,
+                urduLetterName = letterItem.nameUrdu,
                 onDismiss = {
                     selectedLetter = null
                 }

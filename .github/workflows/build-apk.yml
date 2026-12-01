@@ -101,17 +101,12 @@ jobs:
           files: |
             Baby-Tution.apk
             Baby-Tution-debug.apk
-          title: "Baby Tution v1.5.1 🎈⭐"
+          title: "Baby Tution v1.6.0 🎈⭐"
           body: |
-            ## 🎈 Baby Tution Android APK (v1.5.1)
-            - 🧮 **Fixed Math Voice Pronunciation:** Math addition/subtraction now speaks natural quantities like `"2 apples plus 3 apples! Two plus three equals what?"` instead of raw TTS emoji repetitions!
-            - 🗣️ **Smart Voice Sanitizer:** Automatically filters emojis and translates pictorial math symbols into crisp kid-friendly speech!
-            - 🎬 **Animated Cartoon Object Theater:** Tap any letter/huroof to open a full animated stage! Flying planes (✈️), crawling ants (🐜), bouncing apples (🍎), and zooming cars (🚗)!
-            - 🗣️ **Synchronized Phonics & Auto-Next:** Voice spells each object letter-by-letter, and automatically transitions to the next object when spelling finishes!
-            - 🔄 **Bottom Navigation Controls:** Back (`←`) and Voice (`🔊`) buttons shifted to the bottom bar for comfortable kid thumbs!
-            - 🏠 **Classic Home Screen:** Friendly category cards on startup without permanent bottom tabs!
-            - 🌙 **Urdu RTL Layout Fixed:** Urdu letters strictly start from RIGHT side (Right-to-Left: ا on right, ب in middle, پ on left)!
-            - 🅰️ **English ABC LTR Fixed:** English letters strictly start from LEFT side (A on left, B in middle, C on right)!
-            - 🔢 **Numbers 123 LTR Fixed:** Numbers strictly start from LEFT side (1 on left, 2 in middle, 3 on right)!
-            - ✍️ **Fill in the Blanks:** English spellings, Urdu huroof, and number sequences!
-            - 🔒 **100% Kid-Safe & Offline:** Zero internet permissions, zero device permissions!
+            ## 🎈 Baby Tution Android APK (v1.6.0)
+            - 🔒 **Hardened App Security:** R8 code shrinking/obfuscation enabled, resource shrinking enabled, cleartext traffic blocked, zero permissions (100% offline & kid-safe)!
+            - 🌙 **Pure Urdu Haroof Mode:** Urdu theater speaks and shows clean Urdu Haroof & Word (NO English spelling or extra letter boxes)!
+            - 🔢 **Counting 1 to 100 (Continuous Scroll):** Replaced "Numbers 123" with "Counting 1 to 100" scrolling seamlessly from 1 to 100 without split tabs!
+            - 🧒 **New Animated Body Parts Tab:** 16 animated body parts (blinking eyes, beating heart, waving hands, walking feet) with separate **🔊 Word** and **🔤 Spell** buttons!
+            - 📖 **New Story Tab (Playgroup to Class 5):** 14 rich moral stories with **English** and **Urdu** toggle buttons, audio narration, and highlighted morals!
+            - 🎮 **Expanded Shuffled IQ Quiz:** Added **Islamic & Quran Pak**, **Pakistan**, **General Knowledge**, and **Technical & Science** categories with dynamically shuffled A/B/C/D options!

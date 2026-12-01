@@ -4,7 +4,9 @@ data class KidObject(
     val name: String,
     val emoji: String,
     val soundPhrase: String,
-    val spelling: String = name.uppercase().filter { it.isLetter() }.map { it.toString() }.joinToString(" - ")
+    val spelling: String = name.uppercase().filter { it.isLetter() }.map { it.toString() }.joinToString(" - "),
+    val urduWord: String = "",
+    val romanWord: String = ""
 )
 
 data class AlphabetLetter(

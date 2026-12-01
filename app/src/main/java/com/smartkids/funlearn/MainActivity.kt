@@ -12,9 +12,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.smartkids.funlearn.audio.KidsVoiceEngine
 import com.smartkids.funlearn.ui.screens.AbcScreen
+import com.smartkids.funlearn.ui.screens.BodyPartsScreen
 import com.smartkids.funlearn.ui.screens.HomeScreen
 import com.smartkids.funlearn.ui.screens.NumbersScreen
 import com.smartkids.funlearn.ui.screens.QuizGameScreen
+import com.smartkids.funlearn.ui.screens.StoryScreen
 import com.smartkids.funlearn.ui.screens.UrduScreen
 import com.smartkids.funlearn.ui.theme.KidsFunLearnTheme
 
@@ -23,6 +25,8 @@ enum class Screen {
     ABC,
     URDU,
     NUMBERS,
+    BODY_PARTS,
+    STORY,
     QUIZ
 }
 
@@ -79,6 +83,14 @@ fun KidsAppNavigation(voiceEngine: KidsVoiceEngine) {
                 voiceEngine.stopSpeaking()
                 currentScreen = Screen.NUMBERS
             },
+            onNavigateBodyParts = {
+                voiceEngine.stopSpeaking()
+                currentScreen = Screen.BODY_PARTS
+            },
+            onNavigateStory = {
+                voiceEngine.stopSpeaking()
+                currentScreen = Screen.STORY
+            },
             onNavigateQuiz = {
                 voiceEngine.stopSpeaking()
                 currentScreen = Screen.QUIZ
@@ -99,6 +111,20 @@ fun KidsAppNavigation(voiceEngine: KidsVoiceEngine) {
             }
         )
         Screen.NUMBERS -> NumbersScreen(
+            voiceEngine = voiceEngine,
+            onBack = {
+                voiceEngine.stopSpeaking()
+                currentScreen = Screen.HOME
+            }
+        )
+        Screen.BODY_PARTS -> BodyPartsScreen(
+            voiceEngine = voiceEngine,
+            onBack = {
+                voiceEngine.stopSpeaking()
+                currentScreen = Screen.HOME
+            }
+        )
+        Screen.STORY -> StoryScreen(
             voiceEngine = voiceEngine,
             onBack = {
                 voiceEngine.stopSpeaking()

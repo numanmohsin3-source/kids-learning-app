@@ -12,6 +12,7 @@ import java.util.Locale
 class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
     private var tts: TextToSpeech? = TextToSpeech(context.applicationContext, this)
     private var isTtsReady = false
+    private var urduLocale: Locale? = null
     private var toneGenerator: ToneGenerator? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -32,6 +33,14 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
                 // Speech rate 0.85f ensures letters and spellings are distinct and easy for children to repeat
                 setSpeechRate(0.85f)
                 language = Locale.US
+
+                val pkLocale = Locale("ur", "PK")
+                val genericUrdu = Locale("ur")
+                urduLocale = when {
+                    isLanguageAvailable(pkLocale) >= TextToSpeech.LANG_AVAILABLE -> pkLocale
+                    isLanguageAvailable(genericUrdu) >= TextToSpeech.LANG_AVAILABLE -> genericUrdu
+                    else -> null
+                }
             }
         }
     }
@@ -39,10 +48,9 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
     /**
      * Cleans emojis and mathematical symbols into child-friendly spoken words so Android TTS
      * never speaks out robot labels like "red apple 1, red apple 1 plus red apple 1".
-     * E.g. "🍎🍎 plus 🍎🍎🍎" becomes "2 apples plus 3 apples".
      */
     fun cleanTextForSpeech(input: String): String {
-        var text = input
+        val text = input
             .replace("🍎🍎🍎", "3 apples")
             .replace("🍎🍎", "2 apples")
             .replace("🍎", "apple")
@@ -60,7 +68,6 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
             .replace("✖️", " times ")
             .replace("➗", " divided by ")
 
-        // Remove any remaining raw emoji / pictorial code points that confuse TTS
         val sb = StringBuilder()
         var i = 0
         while (i < text.length) {
@@ -70,7 +77,8 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
                     (cp in 0x2600..0x27BF) ||
                     (cp in 0xFE00..0xFE0F) ||
                     (cp in 0x1F900..0x1F9FF) ||
-                    (cp in 0x1F600..0x1F64F)
+                    (cp in 0x1F600..0x1F64F) ||
+                    (cp in 0x200D..0x200D)
             if (!isEmoji) {
                 sb.appendCodePoint(cp)
             }
@@ -80,7 +88,12 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
         return sb.toString().replace(Regex("\\s+"), " ").trim()
     }
 
-    fun speakCute(text: String, onComplete: (() -> Unit)? = null) {
+    private fun speakInternal(
+        rawText: String,
+        targetLocale: Locale,
+        speechRate: Float = 0.85f,
+        onComplete: (() -> Unit)? = null
+    ) {
         if (!isTtsReady || tts == null) {
             if (onComplete != null) {
                 mainHandler.postDelayed({ onComplete() }, 1000)
@@ -88,53 +101,117 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
             return
         }
 
-        val speechText = cleanTextForSpeech(text)
+        val speechText = cleanTextForSpeech(rawText)
         if (speechText.isBlank()) {
             onComplete?.invoke()
             return
         }
-        
-        tts?.stop()
-        
-        if (onComplete != null) {
-            val utteranceId = "kid_speak_${System.currentTimeMillis()}"
-            tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(utteranceId: String?) {}
-                override fun onDone(utteranceId: String?) {
-                    mainHandler.post { onComplete() }
-                }
-                override fun onError(utteranceId: String?) {
-                    mainHandler.post { onComplete() }
-                }
-            })
-            tts?.speak(speechText, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
-        } else {
-            tts?.speak(speechText, TextToSpeech.QUEUE_FLUSH, null, null)
+
+        tts?.apply {
+            stop()
+            try {
+                language = targetLocale
+                setSpeechRate(speechRate)
+            } catch (e: Exception) {
+                language = Locale.US
+            }
+
+            if (onComplete != null) {
+                val utteranceId = "kid_speak_${System.currentTimeMillis()}"
+                setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+                    override fun onDone(utteranceId: String?) {
+                        mainHandler.post { onComplete() }
+                    }
+
+                    override fun onError(utteranceId: String?) {
+                        mainHandler.post { onComplete() }
+                    }
+                })
+                speak(speechText, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+            } else {
+                setOnUtteranceProgressListener(null)
+                speak(speechText, TextToSpeech.QUEUE_FLUSH, null, null)
+            }
         }
     }
 
+    fun speakCute(text: String, onComplete: (() -> Unit)? = null) {
+        speakInternal(text, Locale.US, 0.85f, onComplete)
+    }
+
     /**
-     * Speaks out letter-by-letter spelling out loud for child phonics memorization!
-     * E.g. "A for Apple! Let's spell: A. P. P. L. E. Apple!"
+     * Speaks out only the word/name without letter-by-letter spelling.
+     */
+    fun speakWordOnly(word: String, extraText: String = "", onComplete: (() -> Unit)? = null) {
+        val clean = word.trim()
+        val phrase = if (extraText.isNotBlank()) "$clean! $extraText" else clean
+        speakInternal(phrase, Locale.US, 0.85f, onComplete)
+    }
+
+    /**
+     * Speaks out ONLY letter-by-letter spelling for kids (e.g. "E. Y. E. S. Eyes!").
+     */
+    fun speakSpellingOnly(word: String, onComplete: (() -> Unit)? = null) {
+        val cleanWord = word.trim()
+        val spelled = cleanWord.uppercase().filter { it.isLetter() }.map { it.toString() }.joinToString(". ")
+        val phrase = "$spelled. $cleanWord!"
+        speakInternal(phrase, Locale.US, 0.82f, onComplete)
+    }
+
+    /**
+     * Speaks out letter + word + spelling for English ABC cards.
+     * E.g. "A for Apple! A. P. P. L. E. Apple!"
      */
     fun spellEnglishWord(letter: String, word: String, onComplete: (() -> Unit)? = null) {
         val cleanWord = word.trim()
         val spelled = cleanWord.uppercase().filter { it.isLetter() }.map { it.toString() }.joinToString(". ")
         val phrase = "$letter for $cleanWord! $spelled. $cleanWord!"
-        speakCute(phrase, onComplete)
+        speakInternal(phrase, Locale.US, 0.85f, onComplete)
     }
 
     fun spellItemWord(letter: String, word: String, onComplete: (() -> Unit)? = null) {
-        val cleanWord = word.trim()
-        val spelled = cleanWord.uppercase().filter { it.isLetter() }.map { it.toString() }.joinToString(". ")
-        val phrase = "$letter for $cleanWord! $spelled. $cleanWord!"
-        speakCute(phrase, onComplete)
+        spellEnglishWord(letter, word, onComplete)
     }
 
-    fun spellUrduItemWord(letter: String, word: String, onComplete: (() -> Unit)? = null) {
-        val cleanWord = word.trim()
-        val phrase = "$letter say $cleanWord!"
-        speakCute(phrase, onComplete)
+    /**
+     * Speaks ONLY Urdu Haroof & Word — NEVER spells out English letters!
+     * Uses native Urdu TTS voice if available on the device, otherwise crisp Roman Urdu haroof pronunciation.
+     */
+    fun speakUrduHaroof(
+        letterNameUrdu: String,
+        wordUrdu: String,
+        fallbackRomanPhrase: String,
+        onComplete: (() -> Unit)? = null
+    ) {
+        val urLoc = urduLocale
+        if (urLoc != null && wordUrdu.isNotBlank()) {
+            val urduPhrase = if (letterNameUrdu.isNotBlank()) {
+                "$letterNameUrdu سے $wordUrdu"
+            } else {
+                wordUrdu
+            }
+            speakInternal(urduPhrase, urLoc, 0.85f, onComplete)
+        } else {
+            // Strip any English exclamations/extra fluff if needed, keeping pure phonetic Urdu haroof phrase
+            speakInternal(fallbackRomanPhrase, Locale.US, 0.85f, onComplete)
+        }
+    }
+
+    /**
+     * Speaks a full Urdu story or sentence; falls back gracefully to Roman Urdu if device lacks Urdu TTS pack.
+     */
+    fun speakUrduStory(
+        urduText: String,
+        romanFallback: String,
+        onComplete: (() -> Unit)? = null
+    ) {
+        val urLoc = urduLocale
+        if (urLoc != null && urduText.isNotBlank()) {
+            speakInternal(urduText, urLoc, 0.88f, onComplete)
+        } else {
+            speakInternal(romanFallback, Locale.US, 0.88f, onComplete)
+        }
     }
 
     fun playPopSound() {

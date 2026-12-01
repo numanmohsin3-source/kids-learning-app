@@ -27,8 +27,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -36,7 +34,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -62,16 +59,10 @@ fun NumbersScreen(
     voiceEngine: KidsVoiceEngine,
     onBack: () -> Unit
 ) {
-    var selectedRangeIndex by remember { mutableIntStateOf(0) } // 0: 1-20, 1: 21-50, 2: 51-100
     var selectedNumber by remember { mutableStateOf<NumberItem?>(null) }
 
-    val displayedNumbers = remember(selectedRangeIndex) {
-        when (selectedRangeIndex) {
-            0 -> NumbersData.numbers.take(20)
-            1 -> NumbersData.numbers.drop(20).take(30)
-            else -> NumbersData.numbers.drop(50)
-        }
-    }
+    // Single continuous list 1 to 100 (no parts/chips — scroll seamlessly from 1 to 100!)
+    val allNumbers = NumbersData.numbers
 
     Box(
         modifier = Modifier
@@ -83,7 +74,7 @@ fun NumbersScreen(
             )
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Clean Top Header (Buttons moved to bottom per user request!)
+            // Clean Top Header
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.White,
@@ -96,13 +87,13 @@ fun NumbersScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Numbers 1 to 100 🔢",
+                        text = "Counting 1 to 100 🔢",
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Black,
                         color = Color(0xFF2C3E50)
                     )
                     Text(
-                        text = "۱ سے ۱۰۰ تک گنتی اور کھلونے",
+                        text = "۱ سے ۱۰۰ تک مکمل گنتی • نیچے اسکرول کریں 👇",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFE17055)
@@ -110,36 +101,7 @@ fun NumbersScreen(
                 }
             }
 
-            // Range Switcher Chips
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                val ranges = listOf("1 - 20 (🧸 Toys)", "21 - 50", "51 - 100")
-                ranges.forEachIndexed { idx, label ->
-                    FilterChip(
-                        selected = selectedRangeIndex == idx,
-                        onClick = {
-                            voiceEngine.playPopSound()
-                            selectedRangeIndex = idx
-                        },
-                        label = {
-                            Text(
-                                text = label,
-                                fontWeight = if (selectedRangeIndex == idx) FontWeight.Black else FontWeight.Medium
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFFE17055),
-                            selectedLabelColor = Color.White
-                        )
-                    )
-                }
-            }
-
-            // Grid of Numbers (Left-to-Right LTR)
+            // Continuous Scrollable Grid of Counting 1 to 100 (Left-to-Right LTR)
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(3),
@@ -150,7 +112,7 @@ fun NumbersScreen(
                         .weight(1f)
                         .fillMaxWidth()
                 ) {
-                    itemsIndexed(displayedNumbers) { index, item ->
+                    itemsIndexed(allNumbers) { index, item ->
                         BouncingLetterTile(
                             primaryText = item.number.toString(),
                             secondaryText = "${item.englishName} (${item.urduName})",
@@ -159,7 +121,7 @@ fun NumbersScreen(
                             index = index,
                             onClick = {
                                 voiceEngine.playPopSound()
-                                voiceEngine.spellEnglishWord(item.number.toString(), item.englishName)
+                                voiceEngine.speakWordOnly(item.englishName, "Urdu mein ${item.urduName}")
                                 selectedNumber = item
                             }
                         )
@@ -167,7 +129,7 @@ fun NumbersScreen(
                 }
             }
 
-            // Bottom Navigation & Sound Control Bar (Shifted to bottom!)
+            // Bottom Navigation & Sound Control Bar
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -205,7 +167,7 @@ fun NumbersScreen(
                         shape = RoundedCornerShape(16.dp)
                     ) {
                         Text(
-                            text = "⭐ Baby Tution 123 🔢",
+                            text = "⭐ Counting 1 to 100 🔢",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Black,
                             color = Color(0xFFE17055),
@@ -217,7 +179,7 @@ fun NumbersScreen(
                     IconButton(
                         onClick = {
                             voiceEngine.playCheerSound()
-                            voiceEngine.speakCute("1, 2, 3, 4, 5! Let's count all numbers together!")
+                            voiceEngine.speakCute("1, 2, 3, 4, 5! Let's count from 1 to 100 together!")
                         },
                         modifier = Modifier
                             .size(50.dp)
@@ -279,7 +241,7 @@ fun NumberDetailDialog(
                 ) {
                     IconButton(
                         onClick = {
-                            voiceEngine.spellEnglishWord(item.number.toString(), item.englishName)
+                            voiceEngine.speakWordOnly(item.englishName, "Urdu mein ${item.urduName}")
                         },
                         modifier = Modifier
                             .size(42.dp)
@@ -313,7 +275,7 @@ fun NumberDetailDialog(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // Big Number Display
                 Row(
@@ -348,14 +310,44 @@ fun NumberDetailDialog(
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "🔤 $spellingLetters",
-                        fontSize = 15.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Black,
                         color = Color(0xFFD63031),
-                        letterSpacing = 1.sp
+                        letterSpacing = 1.sp,
+                        textAlign = TextAlign.Center
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Buttons: Speak Word OR Spell
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Button(
+                        onClick = {
+                            voiceEngine.playPopSound()
+                            voiceEngine.speakWordOnly(item.englishName)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0984E3)),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Text("🔊 Word", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+                    Button(
+                        onClick = {
+                            voiceEngine.playPopSound()
+                            voiceEngine.speakSpellingOnly(item.englishName)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF9F43)),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Text("🔤 Spell", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
 
                 // Visual interactive counting items (for 1 to 20)
                 if (item.number <= 20) {
@@ -373,7 +365,7 @@ fun NumberDetailDialog(
                         columns = GridCells.Fixed(cols),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(150.dp),
+                            .height(145.dp),
                         contentPadding = PaddingValues(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -399,7 +391,7 @@ fun NumberDetailDialog(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 Button(
                     onClick = onDismiss,
@@ -407,7 +399,7 @@ fun NumberDetailDialog(
                     shape = RoundedCornerShape(20.dp),
                     modifier = Modifier
                         .fillMaxWidth(0.7f)
-                        .height(48.dp)
+                        .height(46.dp)
                 ) {
                     Text(
                         text = "Great Job! ⭐",

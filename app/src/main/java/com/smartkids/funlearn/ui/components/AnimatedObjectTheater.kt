@@ -1,18 +1,12 @@
 package com.smartkids.funlearn.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,8 +29,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -44,6 +39,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -56,8 +52,10 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -73,18 +71,40 @@ enum class MotionType {
 }
 
 fun detectMotionType(emoji: String, name: String): MotionType {
-    val flyEmojis = listOf("✈️", "🚀", "🦋", "🪁", "🐦", "🦉", "🦅", "🛸", "🎈", "🪂", "🐝")
-    if (flyEmojis.any { emoji.contains(it) } || name.contains("Airplane", ignoreCase = true) || name.contains("Rocket", ignoreCase = true) || name.contains("Jahaaz", ignoreCase = true)) {
+    val flyEmojis = listOf("✈️", "🚀", "🦋", "🪁", "🐦", "🦉", "🦅", "🛸", "🎈", "🪂", "🐝", "🦜")
+    if (flyEmojis.any { emoji.contains(it) } ||
+        name.contains("Airplane", ignoreCase = true) ||
+        name.contains("Rocket", ignoreCase = true) ||
+        name.contains("Jahaaz", ignoreCase = true) ||
+        name.contains("جہاز") ||
+        name.contains("تتلی") ||
+        name.contains("پتنگ") ||
+        name.contains("طوطا")
+    ) {
         return MotionType.FLY_ACROSS
     }
 
-    val driveEmojis = listOf("🚗", "🚂", "🚐", "🚙", "⛵", "🐎", "🪀")
-    if (driveEmojis.any { emoji.contains(it) } || name.contains("Car", ignoreCase = true) || name.contains("Train", ignoreCase = true) || name.contains("Gaari", ignoreCase = true)) {
+    val driveEmojis = listOf("🚗", "🚂", "🚐", "🚙", "⛵", "🐎", "🪀", "🚲", "🏍️")
+    if (driveEmojis.any { emoji.contains(it) } ||
+        name.contains("Car", ignoreCase = true) ||
+        name.contains("Train", ignoreCase = true) ||
+        name.contains("Gaari", ignoreCase = true) ||
+        name.contains("ریل") ||
+        name.contains("گاڑی")
+    ) {
         return MotionType.DRIVE_ZOOM
     }
 
-    val walkEmojis = listOf("🐜", "🐱", "🐶", "🐻", "🦊", "🦆", "🐸", "🦁", "🐯", "🐰", "🦓", "🦒", "🐭", "🐮", "🐐", "🐴", "🐪", "🐘")
-    if (walkEmojis.any { emoji.contains(it) } || name.contains("Ant", ignoreCase = true) || name.contains("Dog", ignoreCase = true) || name.contains("Cat", ignoreCase = true) || name.contains("Billi", ignoreCase = true)) {
+    val walkEmojis = listOf("🐜", "🐱", "🐶", "🐻", "🦊", "🦆", "🐸", "🦁", "🐯", "🐰", "🦓", "🦒", "🐭", "🐮", "🐐", "🐴", "🐪", "🐘", "🐊", "🐢", "🐑")
+    if (walkEmojis.any { emoji.contains(it) } ||
+        name.contains("Ant", ignoreCase = true) ||
+        name.contains("Dog", ignoreCase = true) ||
+        name.contains("Cat", ignoreCase = true) ||
+        name.contains("بلی") ||
+        name.contains("خرگوش") ||
+        name.contains("اونٹ") ||
+        name.contains("بکری")
+    ) {
         return MotionType.CRAWL_WALK
     }
 
@@ -97,22 +117,37 @@ fun AnimatedObjectTheater(
     objects: List<KidObject>,
     colorHex: Long,
     voiceEngine: KidsVoiceEngine,
+    isUrdu: Boolean = false,
+    urduLetterName: String = "",
     onDismiss: () -> Unit
 ) {
     var currentIndex by remember { mutableIntStateOf(0) }
     val currentObject = objects.getOrNull(currentIndex) ?: objects.firstOrNull()
     val baseColor = Color(colorHex)
 
+    fun speakCurrent(onDone: (() -> Unit)? = null) {
+        currentObject?.let { obj ->
+            if (isUrdu) {
+                // Urdu mode: ONLY speak Urdu haroof & word, NO spelling!
+                voiceEngine.speakUrduHaroof(
+                    letterNameUrdu = urduLetterName,
+                    wordUrdu = obj.urduWord.ifBlank { obj.name },
+                    fallbackRomanPhrase = obj.soundPhrase,
+                    onComplete = onDone
+                )
+            } else {
+                voiceEngine.spellItemWord(letter, obj.name, onDone)
+            }
+        }
+    }
+
     // Automatically speak the current object, and when speech ends, advance to next object!
     LaunchedEffect(currentIndex) {
-        currentObject?.let { obj ->
-            voiceEngine.spellItemWord(letter, obj.name) {
-                // When spelling completes, advance automatically to next object!
-                if (currentIndex < objects.size - 1) {
-                    currentIndex++
-                } else {
-                    voiceEngine.playCheerSound()
-                }
+        speakCurrent {
+            if (currentIndex < objects.size - 1) {
+                currentIndex++
+            } else {
+                voiceEngine.playCheerSound()
             }
         }
     }
@@ -147,7 +182,7 @@ fun AnimatedObjectTheater(
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Top Header: Title & Close Button
+                // Top Header: Haroof/Letter Badge, Title & Close Button
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -169,13 +204,13 @@ fun AnimatedObjectTheater(
 
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = "🎬 Animated Theater! 🎈",
+                            text = if (isUrdu) "🌙 اردو حروفِ تہجی 🎈" else "🎬 Animated Theater! 🎈",
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Black,
                             color = Color(0xFF2C3E50)
                         )
                         Text(
-                            text = "Object ${(currentIndex + 1)} of ${objects.size}",
+                            text = if (isUrdu) "${urduLetterName.ifBlank { letter }} • تصویر ${(currentIndex + 1)} / ${objects.size}" else "Object ${(currentIndex + 1)} of ${objects.size}",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = baseColor
@@ -214,84 +249,155 @@ fun AnimatedObjectTheater(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Object Name & Large Spelled Badges
+                // Object Display Section:
+                // - In Urdu mode: ONLY Haroof & Urdu word (NO spell shown!)
+                // - In English mode: Word + Spelling Badges + Spell/Word buttons
                 currentObject?.let { obj ->
-                    Text(
-                        text = "${letter} for ${obj.name}",
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color(0xFF2D3436),
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    // Letter by letter chips: [ A ] [ P ] [ P ] [ L ] [ E ]
-                    val letters = obj.name.uppercase().filter { it.isLetter() }.map { it.toString() }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        letters.forEach { char ->
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = baseColor.copy(alpha = 0.16f),
-                                border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(baseColor, Color(0xFFE17055)))),
-                                shadowElevation = 2.dp
+                    if (isUrdu) {
+                        val displayUrduWord = obj.urduWord.ifBlank { obj.name }
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = baseColor.copy(alpha = 0.14f),
+                            shadowElevation = 2.dp
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
                             ) {
                                 Text(
-                                    text = char,
-                                    fontSize = 18.sp,
+                                    text = "$letter  سے  $displayUrduWord",
+                                    fontSize = 26.sp,
                                     fontWeight = FontWeight.Black,
-                                    color = Color(0xFFD63031),
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    color = Color(0xFF2D3436),
+                                    textAlign = TextAlign.Center
                                 )
+                            }
+                        }
+
+                        if (urduLetterName.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "حرف: $letter ($urduLetterName)",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = baseColor
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = "$letter for ${obj.name}",
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Black,
+                            color = Color(0xFF2D3436),
+                            textAlign = TextAlign.Center
+                        )
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        // Letter by letter chips: [ A ] [ P ] [ P ] [ L ] [ E ]
+                        val letters = obj.name.uppercase().filter { it.isLetter() }.map { it.toString() }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            letters.forEach { char ->
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = baseColor.copy(alpha = 0.16f),
+                                    border = CardDefaults.outlinedCardBorder().copy(
+                                        brush = Brush.linearGradient(listOf(baseColor, Color(0xFFE17055)))
+                                    ),
+                                    shadowElevation = 2.dp
+                                ) {
+                                    Text(
+                                        text = char,
+                                        fontSize = 18.sp,
+                                        fontWeight = FontWeight.Black,
+                                        color = Color(0xFFD63031),
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Separate buttons: Hear Haroof/Word OR Hear Spelling
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Button(
+                                onClick = {
+                                    voiceEngine.playPopSound()
+                                    voiceEngine.speakWordOnly(obj.name)
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0984E3)),
+                                shape = RoundedCornerShape(14.dp)
+                            ) {
+                                Text("🔊 Word", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            }
+                            Button(
+                                onClick = {
+                                    voiceEngine.playPopSound()
+                                    voiceEngine.speakSpellingOnly(obj.name)
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF9F43)),
+                                shape = RoundedCornerShape(14.dp)
+                            ) {
+                                Text("🔤 Spell", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Horizontal Carousel of All Objects in this letter (Tap to Switch)
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides if (isUrdu) LayoutDirection.Rtl else LayoutDirection.Ltr
+                ) {
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        itemsIndexed(objects) { idx, item ->
+                            val isSelected = idx == currentIndex
+                            val chipLabel = if (isUrdu) item.urduWord.ifBlank { item.name } else item.name
+                            Surface(
+                                modifier = Modifier
+                                    .padding(horizontal = 5.dp)
+                                    .size(72.dp, 70.dp)
+                                    .clickable {
+                                        voiceEngine.stopSpeaking()
+                                        voiceEngine.playPopSound()
+                                        currentIndex = idx
+                                    },
+                                shape = RoundedCornerShape(16.dp),
+                                color = if (isSelected) baseColor else Color.White,
+                                shadowElevation = if (isSelected) 8.dp else 2.dp
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxSize(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Text(text = item.emoji, fontSize = 24.sp)
+                                    Text(
+                                        text = chipLabel,
+                                        fontSize = if (isUrdu) 12.sp else 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isSelected) Color.White else Color.DarkGray,
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
-
-                // Horizontal Carousel of All Objects in this letter (Tap to Switch)
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    itemsIndexed(objects) { idx, item ->
-                        val isSelected = idx == currentIndex
-                        Surface(
-                            modifier = Modifier
-                                .padding(horizontal = 5.dp)
-                                .size(64.dp, 68.dp)
-                                .clickable {
-                                    voiceEngine.stopSpeaking()
-                                    voiceEngine.playPopSound()
-                                    currentIndex = idx
-                                },
-                            shape = RoundedCornerShape(16.dp),
-                            color = if (isSelected) baseColor else Color.White,
-                            shadowElevation = if (isSelected) 8.dp else 2.dp
-                        ) {
-                            Column(
-                                modifier = Modifier.fillMaxSize(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Text(text = item.emoji, fontSize = 24.sp)
-                                Text(
-                                    text = item.name,
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (isSelected) Color.White else Color.DarkGray,
-                                    maxLines = 1
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(18.dp))
 
                 // Bottom Control Bar in Theater: Prev, Replay, Next
                 Row(
@@ -321,10 +427,8 @@ fun AnimatedObjectTheater(
 
                     IconButton(
                         onClick = {
-                            currentObject?.let { obj ->
-                                voiceEngine.playPopSound()
-                                voiceEngine.spellItemWord(letter, obj.name)
-                            }
+                            voiceEngine.playPopSound()
+                            speakCurrent()
                         },
                         modifier = Modifier
                             .size(54.dp)
@@ -340,16 +444,9 @@ fun AnimatedObjectTheater(
 
                     IconButton(
                         onClick = {
-                            if (currentIndex < objects.size - 1) {
-                                voiceEngine.stopSpeaking()
-                                voiceEngine.playPopSound()
-                                currentIndex++
-                            } else {
-                                // Loop back to start
-                                voiceEngine.stopSpeaking()
-                                voiceEngine.playPopSound()
-                                currentIndex = 0
-                            }
+                            voiceEngine.stopSpeaking()
+                            voiceEngine.playPopSound()
+                            currentIndex = if (currentIndex < objects.size - 1) currentIndex + 1 else 0
                         },
                         modifier = Modifier
                             .size(46.dp)
@@ -378,7 +475,6 @@ fun AnimatedStageArea(
 
     val infiniteTransition = rememberInfiniteTransition(label = "object_theater_motion")
 
-    // Dynamic animations based on motionType:
     // 1. FLY_ACROSS: Zooms diagonally from left to right (like an airplane or rocket)
     val flyX by infiniteTransition.animateFloat(
         initialValue = -140f,
@@ -450,11 +546,11 @@ fun AnimatedStageArea(
         label = "squishScale"
     )
 
-    // Big Circular Stage Pod
+    // Big Stage Pod
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(180.dp)
+            .height(175.dp)
             .background(
                 Brush.radialGradient(
                     colors = listOf(Color.White, baseColor.copy(alpha = 0.25f))

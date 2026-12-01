@@ -45,6 +45,8 @@ fun HomeScreen(
     onNavigateAbc: () -> Unit,
     onNavigateUrdu: () -> Unit,
     onNavigateNumbers: () -> Unit,
+    onNavigateBodyParts: () -> Unit,
+    onNavigateStory: () -> Unit,
     onNavigateQuiz: () -> Unit
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "mascot_pulse")
@@ -70,7 +72,7 @@ fun HomeScreen(
             .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         // Cute Welcoming Header with Mascot
         Row(
@@ -80,7 +82,7 @@ fun HomeScreen(
         ) {
             Box(
                 modifier = Modifier
-                    .size(65.dp)
+                    .size(62.dp)
                     .scale(mascotScale)
                     .background(Color(0xFFFFD32A), CircleShape)
                     .clickable {
@@ -89,7 +91,7 @@ fun HomeScreen(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = "⭐", fontSize = 34.sp)
+                Text(text = "⭐", fontSize = 32.sp)
             }
 
             Spacer(modifier = Modifier.width(14.dp))
@@ -97,20 +99,20 @@ fun HomeScreen(
             Column {
                 Text(
                     text = "Baby Tution! 🎈",
-                    fontSize = 26.sp,
+                    fontSize = 25.sp,
                     fontWeight = FontWeight.Black,
                     color = Color(0xFF2C3E50)
                 )
                 Text(
-                    text = "ABC • اردو • 123 گنتی",
-                    fontSize = 14.sp,
+                    text = "ABC • اردو • Counting 1-100 • Body Parts • Story",
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFFE17055)
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
         // Category 1: English ABC
         HomeMenuCard(
@@ -126,7 +128,7 @@ fun HomeScreen(
             }
         )
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         // Category 2: Urdu Huroof-e-Tahajji
         HomeMenuCard(
@@ -137,44 +139,80 @@ fun HomeScreen(
             gradientColors = listOf(Color(0xFF00CEC9), Color(0xFF0984E3)),
             onClick = {
                 voiceEngine.playPopSound()
-                voiceEngine.speakCute("Urdu Huroof-e-Tahajji! Alif se Bari Yay!")
+                voiceEngine.speakUrduHaroof(
+                    "",
+                    "اردو حروفِ تہجی! الف سے ے تک سیکھیں!",
+                    "Urdu Huroof-e-Tahajji! Alif se Bari Yay!"
+                )
                 onNavigateUrdu()
             }
         )
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
-        // Category 3: Numbers 1 to 100
+        // Category 3: Counting 1 to 100 (replaced Numbers 123!)
         HomeMenuCard(
-            title = "🔢 Numbers 1 to 100",
-            subtitle = "Counting with stars, balloons & toys!",
-            urduSubtitle = "۱ سے ۱۰۰ تک گنتی اور کھلونے",
+            title = "🔢 Counting 1 to 100",
+            subtitle = "Scrollable 1 to 100 counting with toys & stars!",
+            urduSubtitle = "۱ سے ۱۰۰ تک مکمل گنتی اور کھلونے",
             primaryEmoji = "🎈",
             gradientColors = listOf(Color(0xFFFDCB6E), Color(0xFFE17055)),
             onClick = {
                 voiceEngine.playPopSound()
-                voiceEngine.speakCute("Numbers one to one hundred! Let's count!")
+                voiceEngine.speakCute("Counting one to one hundred! Let's count!")
                 onNavigateNumbers()
             }
         )
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
-        // Category 4: Mini Fun Quiz Game
+        // Category 4: Body Parts (Animated with Word & Spell buttons)
+        HomeMenuCard(
+            title = "🧒 Body Parts",
+            subtitle = "Animated parts with Word & Spelling buttons!",
+            urduSubtitle = "جسم کے حصے - اینیمیشن، ہجے اور آواز",
+            primaryEmoji = "👀",
+            gradientColors = listOf(Color(0xFFFD79A8), Color(0xFFE84393)),
+            onClick = {
+                voiceEngine.playPopSound()
+                voiceEngine.speakCute("Body parts! Eyes, ears, hands and heart!")
+                onNavigateBodyParts()
+            }
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Category 5: Story (Urdu & English Moral Stories Play-Class 5)
+        HomeMenuCard(
+            title = "📖 Story",
+            subtitle = "Moral stories in English & Urdu (Play to Class 5)!",
+            urduSubtitle = "پلے سے پانچویں کلاس تک اخلاقی کہانیاں",
+            primaryEmoji = "📚",
+            gradientColors = listOf(Color(0xFF00B894), Color(0xFF009432)),
+            onClick = {
+                voiceEngine.playPopSound()
+                voiceEngine.speakCute("Story time! Moral stories in English and Urdu!")
+                onNavigateStory()
+            }
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Category 6: Expanded IQ Quiz Game
         HomeMenuCard(
             title = "🎮 Balloon Pop Quiz!",
-            subtitle = "Find the letter & burst the balloons!",
-            urduSubtitle = "مزے دار سوالات اور انعامات",
+            subtitle = "Islamic, Quran, Pakistan, GK, Tech & Math IQ!",
+            urduSubtitle = "اسلامی، پاکستان، جنرل نالج اور ٹیکنیکل سوالات",
             primaryEmoji = "🏆",
             gradientColors = listOf(Color(0xFF6C5CE7), Color(0xFFA29BFE)),
             onClick = {
                 voiceEngine.playCheerSound()
-                voiceEngine.speakCute("Quiz game! Let's pop balloons!")
+                voiceEngine.speakCute("Quiz game! Let's learn and score points!")
                 onNavigateQuiz()
             }
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(18.dp))
     }
 }
 
@@ -190,17 +228,17 @@ fun HomeMenuCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(115.dp)
-            .shadow(8.dp, RoundedCornerShape(26.dp))
+            .height(106.dp)
+            .shadow(8.dp, RoundedCornerShape(24.dp))
             .clickable { onClick() },
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Brush.horizontalGradient(gradientColors))
-                .padding(16.dp),
+                .padding(14.dp),
             contentAlignment = Alignment.CenterStart
         ) {
             Row(
@@ -209,40 +247,40 @@ fun HomeMenuCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(62.dp)
+                        .size(58.dp)
                         .background(Color.White.copy(alpha = 0.25f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = primaryEmoji, fontSize = 34.sp)
+                    Text(text = primaryEmoji, fontSize = 32.sp)
                 }
 
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(14.dp))
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
-                        fontSize = 19.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Black,
                         color = Color.White
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = subtitle,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color.White.copy(alpha = 0.9f)
+                        color = Color.White.copy(alpha = 0.92f)
                     )
                     Text(
                         text = urduSubtitle,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White.copy(alpha = 0.95f)
+                        color = Color.White.copy(alpha = 0.98f)
                     )
                 }
 
                 Text(
                     text = "▶",
-                    fontSize = 22.sp,
+                    fontSize = 20.sp,
                     color = Color.White.copy(alpha = 0.9f)
                 )
             }

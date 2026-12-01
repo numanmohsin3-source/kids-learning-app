@@ -66,6 +66,7 @@ fun QuizGameScreen(
     var score by remember { mutableIntStateOf(0) }
     var selectedCategory by remember { mutableStateOf<QuestionCategory?>(null) } // null = All Mixed
     var currentQuestion by remember { mutableStateOf<QuizQuestion?>(null) }
+    var shuffledOptions by remember { mutableStateOf<List<String>>(emptyList()) }
     var answeredCorrectly by remember { mutableStateOf(false) }
     var selectedOption by remember { mutableStateOf<String?>(null) }
 
@@ -79,6 +80,7 @@ fun QuizGameScreen(
         }
         val nextQ = pool.shuffled().firstOrNull { it.id != currentQuestion?.id } ?: pool.firstOrNull()
         currentQuestion = nextQ
+        shuffledOptions = nextQ?.options?.shuffled() ?: emptyList()
         nextQ?.let {
             voiceEngine.speakCute(it.promptVoice)
         }
@@ -121,7 +123,7 @@ fun QuizGameScreen(
                         color = Color(0xFF6C5CE7)
                     )
                     Text(
-                        text = "Math, Blanks, Urdu & Phonics!",
+                        text = "Islamic, Quran, Pakistan, GK, Tech & Math!",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFE17055)
@@ -249,12 +251,13 @@ fun QuizGameScreen(
 
                     Spacer(modifier = Modifier.height(18.dp))
 
-                    // 4 Interactive Choice Cards
+                    // 4 Interactive Shuffled Choice Cards (A, B, C, D)
+                    val optionLabels = listOf("A", "B", "C", "D")
                     Column(
                         modifier = Modifier.fillMaxWidth(0.92f),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        val pairs = q.options.chunked(2)
+                        val pairs = shuffledOptions.chunked(2)
                         pairs.forEachIndexed { rowIndex, rowOptions ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -263,6 +266,7 @@ fun QuizGameScreen(
                                 rowOptions.forEachIndexed { colIndex, optionText ->
                                     val optIndex = rowIndex * 2 + colIndex
                                     val cardColor = Color(optionColors[optIndex % optionColors.size])
+                                    val badgeLabel = optionLabels.getOrElse(optIndex) { "?" }
                                     val isSelected = selectedOption == optionText
                                     val isCorrect = optionText == q.correctAnswer
 
@@ -275,17 +279,17 @@ fun QuizGameScreen(
                                     Surface(
                                         modifier = Modifier
                                             .weight(1f)
-                                            .height(80.dp)
+                                            .height(86.dp)
                                             .scale(scale)
                                             .shadow(4.dp, RoundedCornerShape(20.dp))
                                             .clickable {
+                                                if (answeredCorrectly) return@clickable
                                                 selectedOption = optionText
                                                 if (isCorrect) {
                                                     voiceEngine.playCheerSound()
                                                     score += 10
                                                     answeredCorrectly = true
                                                     voiceEngine.speakCute(q.explanationVoice) {
-                                                        // Auto advance after speaking
                                                         pickNewQuestion()
                                                     }
                                                 } else {
@@ -297,16 +301,39 @@ fun QuizGameScreen(
                                         color = if (answeredCorrectly && isCorrect) Color(0xFF00B894) else cardColor
                                     ) {
                                         Box(
-                                            modifier = Modifier.fillMaxSize(),
-                                            contentAlignment = Alignment.Center
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .padding(8.dp)
                                         ) {
+                                            Surface(
+                                                shape = CircleShape,
+                                                color = Color.White.copy(alpha = 0.3f),
+                                                modifier = Modifier
+                                                    .size(22.dp)
+                                                    .align(Alignment.TopStart)
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Text(
+                                                        text = badgeLabel,
+                                                        fontSize = 11.sp,
+                                                        fontWeight = FontWeight.Black,
+                                                        color = Color.White
+                                                    )
+                                                }
+                                            }
                                             Text(
                                                 text = optionText,
-                                                fontSize = if (optionText.length > 5) 16.sp else 26.sp,
+                                                fontSize = when {
+                                                    optionText.length > 14 -> 13.sp
+                                                    optionText.length > 5 -> 16.sp
+                                                    else -> 24.sp
+                                                },
                                                 fontWeight = FontWeight.Black,
                                                 color = Color.White,
                                                 textAlign = TextAlign.Center,
-                                                modifier = Modifier.padding(horizontal = 6.dp)
+                                                modifier = Modifier
+                                                    .align(Alignment.Center)
+                                                    .padding(horizontal = 8.dp)
                                             )
                                         }
                                     }
