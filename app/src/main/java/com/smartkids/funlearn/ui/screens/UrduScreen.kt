@@ -9,23 +9,30 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +53,9 @@ import com.smartkids.funlearn.data.UrduAlphabetData
 import com.smartkids.funlearn.data.UrduLetter
 import com.smartkids.funlearn.ui.components.AnimatedObjectTheater
 import com.smartkids.funlearn.ui.components.BouncingLetterTile
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 
 @Composable
 fun UrduScreen(
@@ -53,6 +63,47 @@ fun UrduScreen(
     onBack: () -> Unit
 ) {
     var selectedLetter by remember { mutableStateOf<UrduLetter?>(null) }
+    var isAutoPlaying by remember { mutableStateOf(false) }
+    var activePlayingIndex by remember { mutableStateOf<Int?>(null) }
+    val gridState = rememberLazyGridState()
+
+    DisposableEffect(Unit) {
+        onDispose {
+            isAutoPlaying = false
+            voiceEngine.stopSpeaking()
+        }
+    }
+
+    LaunchedEffect(isAutoPlaying) {
+        if (!isAutoPlaying) {
+            activePlayingIndex = null
+            return@LaunchedEffect
+        }
+        val list = UrduAlphabetData.letters
+        for (idx in list.indices) {
+            if (!isAutoPlaying) break
+            activePlayingIndex = idx
+            gridState.animateScrollToItem(idx)
+            val item = list[idx]
+            suspendCancellableCoroutine { cont ->
+                voiceEngine.speakUrduHaroof(
+                    letterNameUrdu = "",
+                    wordUrdu = item.nameUrdu,
+                    fallbackRomanPhrase = item.nameRoman
+                ) {
+                    if (cont.isActive) cont.resume(Unit)
+                }
+                cont.invokeOnCancellation { voiceEngine.stopSpeaking() }
+            }
+            if (!isAutoPlaying) break
+            delay(450L)
+        }
+        if (isAutoPlaying) {
+            voiceEngine.playCheerSound()
+        }
+        isAutoPlaying = false
+        activePlayingIndex = null
+    }
 
     Box(
         modifier = Modifier
@@ -64,7 +115,7 @@ fun UrduScreen(
             )
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Clean Top Header (Buttons moved to bottom per user request!)
+            // Clean Top Header
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.White,
@@ -83,7 +134,7 @@ fun UrduScreen(
                         color = Color(0xFF2C3E50)
                     )
                     Text(
-                        text = "الف سے ے - حرف پر کلک کریں اور تصاویر دیکھیں!",
+                        text = "پلے بٹن دبائیں یا کسی بھی حرف پر کلک کریں!",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF0984E3)
@@ -94,6 +145,7 @@ fun UrduScreen(
             // Grid of 37 Urdu Letters (Right-to-Left RTL for Urdu Qaida)
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 LazyVerticalGrid(
+                    state = gridState,
                     columns = GridCells.Fixed(3),
                     contentPadding = PaddingValues(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -109,7 +161,9 @@ fun UrduScreen(
                             emoji = item.primaryEmoji,
                             colorHex = item.colorHex,
                             index = index,
+                            isHighlighted = activePlayingIndex == index,
                             onClick = {
+                                isAutoPlaying = false
                                 voiceEngine.playPopSound()
                                 selectedLetter = item
                             }
@@ -118,7 +172,7 @@ fun UrduScreen(
                 }
             }
 
-            // Bottom Navigation & Sound Control Bar (Shifted to bottom!)
+            // Bottom Navigation, Play & Sound Control Bar
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -129,13 +183,15 @@ fun UrduScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // Back Button (Bottom Left)
                     IconButton(
                         onClick = {
+                            isAutoPlaying = false
+                            voiceEngine.stopSpeaking()
                             voiceEngine.playPopSound()
                             onBack()
                         },
@@ -151,22 +207,43 @@ fun UrduScreen(
                         )
                     }
 
-                    Surface(
-                        color = Color(0xFFE8F8F5),
-                        shape = RoundedCornerShape(16.dp)
+                    // Play / Stop Urdu Haroof sequentially!
+                    Button(
+                        onClick = {
+                            voiceEngine.playPopSound()
+                            if (isAutoPlaying) {
+                                isAutoPlaying = false
+                                voiceEngine.stopSpeaking()
+                            } else {
+                                selectedLetter = null
+                                isAutoPlaying = true
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isAutoPlaying) Color(0xFFD63031) else Color(0xFF0984E3)
+                        ),
+                        shape = RoundedCornerShape(24.dp),
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                     ) {
+                        Icon(
+                            imageVector = if (isAutoPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
+                            contentDescription = if (isAutoPlaying) "Stop" else "Play",
+                            tint = Color.White,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "⭐ بے بی ٹیوشن اردو 🌙",
+                            text = if (isAutoPlaying) "روکیں" else "Play الف تا ے",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Black,
-                            color = Color(0xFF0984E3),
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                            color = Color.White
                         )
                     }
 
                     // Sound / Recitation Button (Bottom Right)
                     IconButton(
                         onClick = {
+                            isAutoPlaying = false
                             voiceEngine.playCheerSound()
                             voiceEngine.speakUrduHaroof(
                                 letterNameUrdu = "",

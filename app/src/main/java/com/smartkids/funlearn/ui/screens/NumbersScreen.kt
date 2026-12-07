@@ -17,11 +17,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -33,6 +36,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +58,9 @@ import com.smartkids.funlearn.audio.KidsVoiceEngine
 import com.smartkids.funlearn.data.NumberItem
 import com.smartkids.funlearn.data.NumbersData
 import com.smartkids.funlearn.ui.components.BouncingLetterTile
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 
 @Composable
 fun NumbersScreen(
@@ -60,9 +68,44 @@ fun NumbersScreen(
     onBack: () -> Unit
 ) {
     var selectedNumber by remember { mutableStateOf<NumberItem?>(null) }
+    var isAutoPlaying by remember { mutableStateOf(false) }
+    var activePlayingIndex by remember { mutableStateOf<Int?>(null) }
+    val gridState = rememberLazyGridState()
 
-    // Single continuous list 1 to 100 (no parts/chips — scroll seamlessly from 1 to 100!)
     val allNumbers = NumbersData.numbers
+
+    DisposableEffect(Unit) {
+        onDispose {
+            isAutoPlaying = false
+            voiceEngine.stopSpeaking()
+        }
+    }
+
+    LaunchedEffect(isAutoPlaying) {
+        if (!isAutoPlaying) {
+            activePlayingIndex = null
+            return@LaunchedEffect
+        }
+        for (idx in allNumbers.indices) {
+            if (!isAutoPlaying) break
+            activePlayingIndex = idx
+            gridState.animateScrollToItem(idx)
+            val item = allNumbers[idx]
+            suspendCancellableCoroutine { cont ->
+                voiceEngine.speakSlowToken(item.number.toString()) {
+                    if (cont.isActive) cont.resume(Unit)
+                }
+                cont.invokeOnCancellation { voiceEngine.stopSpeaking() }
+            }
+            if (!isAutoPlaying) break
+            delay(400L)
+        }
+        if (isAutoPlaying) {
+            voiceEngine.playCheerSound()
+        }
+        isAutoPlaying = false
+        activePlayingIndex = null
+    }
 
     Box(
         modifier = Modifier
@@ -93,7 +136,7 @@ fun NumbersScreen(
                         color = Color(0xFF2C3E50)
                     )
                     Text(
-                        text = "۱ سے ۱۰۰ تک مکمل گنتی • نیچے اسکرول کریں 👇",
+                        text = "Tap Play to count 1, 2, 3... or scroll 1 to 100 👇",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFE17055)
@@ -104,6 +147,7 @@ fun NumbersScreen(
             // Continuous Scrollable Grid of Counting 1 to 100 (Left-to-Right LTR)
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 LazyVerticalGrid(
+                    state = gridState,
                     columns = GridCells.Fixed(3),
                     contentPadding = PaddingValues(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -119,7 +163,9 @@ fun NumbersScreen(
                             emoji = if (item.number <= 20) item.countingEmoji else item.urduNumber,
                             colorHex = item.colorHex,
                             index = index,
+                            isHighlighted = activePlayingIndex == index,
                             onClick = {
+                                isAutoPlaying = false
                                 voiceEngine.playPopSound()
                                 voiceEngine.speakWordOnly(item.englishName, "Urdu mein ${item.urduName}")
                                 selectedNumber = item
@@ -129,7 +175,7 @@ fun NumbersScreen(
                 }
             }
 
-            // Bottom Navigation & Sound Control Bar
+            // Bottom Navigation, Play & Sound Control Bar
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -140,13 +186,15 @@ fun NumbersScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // Back Button (Bottom Left)
                     IconButton(
                         onClick = {
+                            isAutoPlaying = false
+                            voiceEngine.stopSpeaking()
                             voiceEngine.playPopSound()
                             onBack()
                         },
@@ -162,22 +210,43 @@ fun NumbersScreen(
                         )
                     }
 
-                    Surface(
-                        color = Color(0xFFFFF9E6),
-                        shape = RoundedCornerShape(16.dp)
+                    // Prominent Play / Stop Counting 1-100 Button
+                    Button(
+                        onClick = {
+                            voiceEngine.playPopSound()
+                            if (isAutoPlaying) {
+                                isAutoPlaying = false
+                                voiceEngine.stopSpeaking()
+                            } else {
+                                selectedNumber = null
+                                isAutoPlaying = true
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isAutoPlaying) Color(0xFFD63031) else Color(0xFFE17055)
+                        ),
+                        shape = RoundedCornerShape(24.dp),
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                     ) {
+                        Icon(
+                            imageVector = if (isAutoPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
+                            contentDescription = if (isAutoPlaying) "Stop" else "Play",
+                            tint = Color.White,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "⭐ Counting 1 to 100 🔢",
+                            text = if (isAutoPlaying) "Stop" else "Play 1-100",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Black,
-                            color = Color(0xFFE17055),
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                            color = Color.White
                         )
                     }
 
                     // Count along sound button (Bottom Right)
                     IconButton(
                         onClick = {
+                            isAutoPlaying = false
                             voiceEngine.playCheerSound()
                             voiceEngine.speakCute("1, 2, 3, 4, 5! Let's count from 1 to 100 together!")
                         },
@@ -320,7 +389,7 @@ fun NumberDetailDialog(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Buttons: Speak Word OR Spell
+                // Buttons: Speak Word OR Slow Spell
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically

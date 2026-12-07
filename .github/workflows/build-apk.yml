@@ -101,12 +101,9 @@ jobs:
           files: |
             Baby-Tution.apk
             Baby-Tution-debug.apk
-          title: "Baby Tution v1.6.0 🎈⭐"
+          title: "Baby Tution v1.7.0 🎈⭐"
           body: |
-            ## 🎈 Baby Tution Android APK (v1.6.0)
-            - 🔒 **Hardened App Security:** R8 code shrinking/obfuscation enabled, resource shrinking enabled, cleartext traffic blocked, zero permissions (100% offline & kid-safe)!
-            - 🌙 **Pure Urdu Haroof Mode:** Urdu theater speaks and shows clean Urdu Haroof & Word (NO English spelling or extra letter boxes)!
-            - 🔢 **Counting 1 to 100 (Continuous Scroll):** Replaced "Numbers 123" with "Counting 1 to 100" scrolling seamlessly from 1 to 100 without split tabs!
-            - 🧒 **New Animated Body Parts Tab:** 16 animated body parts (blinking eyes, beating heart, waving hands, walking feet) with separate **🔊 Word** and **🔤 Spell** buttons!
-            - 📖 **New Story Tab (Playgroup to Class 5):** 14 rich moral stories with **English** and **Urdu** toggle buttons, audio narration, and highlighted morals!
-            - 🎮 **Expanded Shuffled IQ Quiz:** Added **Islamic & Quran Pak**, **Pakistan**, **General Knowledge**, and **Technical & Science** categories with dynamically shuffled A/B/C/D options!
+            ## 🎈 Baby Tution Android APK (v1.7.0)
+            - ▶️ **Play / Stop Auto-Read in ABC, Urdu & Counting:** Tap `Play A-Z`, `Play الف تا ے`, or `Play 1-100` to automatically read and highlight every letter/number sequentially!
+            - 🐢 **Calm Slow Kids Voice & Slow Spelling:** Slower speaking rate (`0.64f`) + genuine `380ms` pauses between every letter during spelling so toddlers can easily follow and repeat!
+            - 🎨 **Vector Icons & R8 Hardened Release:** Clean vector launcher icon + zero permissions, 100% kid-safe offline!

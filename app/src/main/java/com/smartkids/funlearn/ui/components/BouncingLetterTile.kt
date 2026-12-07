@@ -8,6 +8,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -50,6 +51,7 @@ fun BouncingLetterTile(
     emoji: String = "",
     colorHex: Long,
     index: Int = 0,
+    isHighlighted: Boolean = false,
     onClick: () -> Unit
 ) {
     var isPressed by remember { mutableStateOf(false) }
@@ -81,9 +83,13 @@ fun BouncingLetterTile(
         label = "floatY"
     )
 
-    // 2. Spring pop on tap
+    // 2. Spring pop on tap or when highlighted during Play-All auto-reading
     val pressScale by animateFloatAsState(
-        targetValue = if (isPressed) 1.18f else 1.0f,
+        targetValue = when {
+            isPressed -> 1.18f
+            isHighlighted -> 1.10f
+            else -> 1.0f
+        },
         animationSpec = spring(dampingRatio = 0.45f, stiffness = 400f),
         label = "press_scale"
     )
@@ -119,6 +125,7 @@ fun BouncingLetterTile(
                 onClick()
             },
         shape = RoundedCornerShape(26.dp),
+        border = if (isHighlighted) BorderStroke(4.dp, Color(0xFFFFD32A)) else null,
         colors = CardDefaults.cardColors(containerColor = Color.Transparent)
     ) {
         Box(

@@ -9,23 +9,30 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +52,9 @@ import com.smartkids.funlearn.data.AlphabetData
 import com.smartkids.funlearn.data.AlphabetLetter
 import com.smartkids.funlearn.ui.components.AnimatedObjectTheater
 import com.smartkids.funlearn.ui.components.BouncingLetterTile
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 
 @Composable
 fun AbcScreen(
@@ -52,6 +62,43 @@ fun AbcScreen(
     onBack: () -> Unit
 ) {
     var selectedLetter by remember { mutableStateOf<AlphabetLetter?>(null) }
+    var isAutoPlaying by remember { mutableStateOf(false) }
+    var activePlayingIndex by remember { mutableStateOf<Int?>(null) }
+    val gridState = rememberLazyGridState()
+
+    DisposableEffect(Unit) {
+        onDispose {
+            isAutoPlaying = false
+            voiceEngine.stopSpeaking()
+        }
+    }
+
+    LaunchedEffect(isAutoPlaying) {
+        if (!isAutoPlaying) {
+            activePlayingIndex = null
+            return@LaunchedEffect
+        }
+        val list = AlphabetData.letters
+        for (idx in list.indices) {
+            if (!isAutoPlaying) break
+            activePlayingIndex = idx
+            gridState.animateScrollToItem(idx)
+            val item = list[idx]
+            suspendCancellableCoroutine { cont ->
+                voiceEngine.speakSlowToken(item.letter) {
+                    if (cont.isActive) cont.resume(Unit)
+                }
+                cont.invokeOnCancellation { voiceEngine.stopSpeaking() }
+            }
+            if (!isAutoPlaying) break
+            delay(420L)
+        }
+        if (isAutoPlaying) {
+            voiceEngine.playCheerSound()
+        }
+        isAutoPlaying = false
+        activePlayingIndex = null
+    }
 
     Box(
         modifier = Modifier
@@ -63,7 +110,7 @@ fun AbcScreen(
             )
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Clean Top Header (Buttons moved to bottom per user request!)
+            // Clean Top Header
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.White,
@@ -82,7 +129,7 @@ fun AbcScreen(
                         color = Color(0xFF2C3E50)
                     )
                     Text(
-                        text = "Tap any letter to see magical moving objects!",
+                        text = "Tap Play to listen A, B, C... or tap any letter!",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color(0xFFE17055)
@@ -93,6 +140,7 @@ fun AbcScreen(
             // Grid of 26 Bouncing Letters (Left-to-Right LTR)
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 LazyVerticalGrid(
+                    state = gridState,
                     columns = GridCells.Fixed(3),
                     contentPadding = PaddingValues(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -108,7 +156,9 @@ fun AbcScreen(
                             emoji = item.emoji,
                             colorHex = item.colorHex,
                             index = index,
+                            isHighlighted = activePlayingIndex == index,
                             onClick = {
+                                isAutoPlaying = false
                                 voiceEngine.playPopSound()
                                 selectedLetter = item
                             }
@@ -117,7 +167,7 @@ fun AbcScreen(
                 }
             }
 
-            // Bottom Navigation & Sound Control Bar (Shifted to bottom!)
+            // Bottom Control Bar with Play/Stop Auto-Read Button!
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -128,13 +178,15 @@ fun AbcScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // Back Button (Bottom Left)
                     IconButton(
                         onClick = {
+                            isAutoPlaying = false
+                            voiceEngine.stopSpeaking()
                             voiceEngine.playPopSound()
                             onBack()
                         },
@@ -150,24 +202,45 @@ fun AbcScreen(
                         )
                     }
 
-                    Surface(
-                        color = Color(0xFFFFECEC),
-                        shape = RoundedCornerShape(16.dp)
+                    // Prominent Play / Stop Auto-Read Button
+                    Button(
+                        onClick = {
+                            voiceEngine.playPopSound()
+                            if (isAutoPlaying) {
+                                isAutoPlaying = false
+                                voiceEngine.stopSpeaking()
+                            } else {
+                                selectedLetter = null
+                                isAutoPlaying = true
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isAutoPlaying) Color(0xFFD63031) else Color(0xFF00B894)
+                        ),
+                        shape = RoundedCornerShape(24.dp),
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                     ) {
+                        Icon(
+                            imageVector = if (isAutoPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
+                            contentDescription = if (isAutoPlaying) "Stop" else "Play",
+                            tint = Color.White,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "⭐ Baby Tution ABC 🎈",
-                            fontSize = 14.sp,
+                            text = if (isAutoPlaying) "Stop" else "Play A-Z",
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Black,
-                            color = Color(0xFFD63031),
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                            color = Color.White
                         )
                     }
 
-                    // Sound / Sing Along Button (Bottom Right)
+                    // Sound / Song Button (Bottom Right)
                     IconButton(
                         onClick = {
+                            isAutoPlaying = false
                             voiceEngine.playCheerSound()
-                            voiceEngine.speakCute("A B C D E F G! Sing along with me!")
+                            voiceEngine.speakCute("A, B, C, D, E, F, G! Let's learn ABC!")
                         },
                         modifier = Modifier
                             .size(50.dp)
