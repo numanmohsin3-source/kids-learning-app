@@ -101,9 +101,9 @@ jobs:
           files: |
             Baby-Tution.apk
             Baby-Tution-debug.apk
-          title: "Baby Tution v1.7.0 🎈⭐"
+          title: "Baby Tution ${{ github.ref_name }} 🎈⭐"
           body: |
-            ## 🎈 Baby Tution Android APK (v1.7.0)
+            ## 🎈 Baby Tution Android APK (${{ github.ref_name }})
+            - 🔋 **Ultra-Low Battery Optimization:** Removed continuous idle GPU grid/card animations so battery drain stays near 0%!
             - ▶️ **Play / Stop Auto-Read in ABC, Urdu & Counting:** Tap `Play A-Z`, `Play الف تا ے`, or `Play 1-100` to automatically read and highlight every letter/number sequentially!
-            - 🐢 **Calm Slow Kids Voice & Slow Spelling:** Slower speaking rate (`0.64f`) + genuine `380ms` pauses between every letter during spelling so toddlers can easily follow and repeat!
-            - 🎨 **Vector Icons & R8 Hardened Release:** Clean vector launcher icon + zero permissions, 100% kid-safe offline!
+            - 🐢 **Calm Slow Kids Voice & Slow Spelling:** Slower speaking rate (`0.64f`) + genuine `380ms` pauses between every letter during spelling!

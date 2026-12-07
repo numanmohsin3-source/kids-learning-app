@@ -225,8 +225,15 @@ fun BodyPartsScreen(
 fun AnimatedBodyIcon(
     emoji: String,
     animType: BodyAnimType,
-    fontSizeSp: Int = 46
+    fontSizeSp: Int = 46,
+    animate: Boolean = false
 ) {
+    if (!animate) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(text = emoji, fontSize = fontSizeSp.sp)
+        }
+        return
+    }
     val transition = rememberInfiniteTransition(label = "body_part_anim")
 
     val scaleBeat by transition.animateFloat(
@@ -475,7 +482,8 @@ fun BodyPartStageDialog(
                     AnimatedBodyIcon(
                         emoji = item.emoji,
                         animType = item.animType,
-                        fontSizeSp = 84
+                        fontSizeSp = 84,
+                        animate = true
                     )
                 }
 

@@ -57,29 +57,16 @@ fun BouncingLetterTile(
     var isPressed by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
 
-    // 1. Playful "Hilty Julte" (Continuous gentle wobble and float)
-    val infiniteTransition = rememberInfiniteTransition(label = "letter_wobble")
-    
-    // Stagger animation timing per tile based on index
-    val durationOffset = (index % 4) * 200
-    
-    val wobbleRotation by infiniteTransition.animateFloat(
-        initialValue = -3.5f,
-        targetValue = 3.5f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200 + durationOffset, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
+    // Lightweight event-driven spring bounce only when tapped or highlighted during Play-All (0% idle GPU drain)
+    val wobbleRotation by animateFloatAsState(
+        targetValue = if (isHighlighted || isPressed) 3.5f else 0f,
+        animationSpec = spring(dampingRatio = 0.5f, stiffness = 350f),
         label = "rotation"
     )
 
-    val floatY by infiniteTransition.animateFloat(
-        initialValue = -4f,
-        targetValue = 4f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500 + durationOffset, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
+    val floatY by animateFloatAsState(
+        targetValue = if (isHighlighted || isPressed) -5f else 0f,
+        animationSpec = spring(dampingRatio = 0.5f, stiffness = 350f),
         label = "floatY"
     )
 
