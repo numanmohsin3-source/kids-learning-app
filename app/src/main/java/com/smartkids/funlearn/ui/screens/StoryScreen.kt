@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.smartkids.funlearn.audio.KidsVoiceEngine
+import com.smartkids.funlearn.ui.components.KidsHeader
 import com.smartkids.funlearn.data.KidStory
 import com.smartkids.funlearn.data.StoriesData
 import com.smartkids.funlearn.data.StoryGrade
@@ -85,32 +86,14 @@ fun StoryScreen(
             )
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Top Header
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = Color.White,
-                shadowElevation = 4.dp
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = if (isUrduMode) "📖 بچوں کی اخلاقی کہانیاں 🌟" else "📖 Story Time! (Moral Stories) 🌟",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color(0xFF2C3E50)
-                    )
-                    Text(
-                        text = if (isUrduMode) "پلے کلاس سے پانچویں کلاس تک • سبق آموز کہانیاں" else "Playgroup to Class 5 • Read, Listen & Learn Good Morals!",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF009432)
-                    )
-                }
-            }
+            // Premium gradient header with speed control
+            KidsHeader(
+                title = if (isUrduMode) "📖 بچوں کی اخلاقی کہانیاں 🌟" else "📖 Story Time! (Moral Stories) 🌟",
+                subtitle = if (isUrduMode) "پلے کلاس سے پانچویں کلاس تک • سبق آموز کہانیاں" else "Playgroup to Class 5 • Read, Listen & Learn Good Morals!",
+                accent = Color(0xFF00A86B),
+                voiceEngine = voiceEngine,
+                titleSize = 20.sp
+            )
 
             // Prominent English / Urdu Language Switcher Buttons
             Row(

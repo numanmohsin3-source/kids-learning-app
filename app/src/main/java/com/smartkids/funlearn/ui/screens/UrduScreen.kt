@@ -47,7 +47,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.smartkids.funlearn.audio.KidSpeed
 import com.smartkids.funlearn.audio.KidsVoiceEngine
+import com.smartkids.funlearn.ui.components.KidsHeader
 import com.smartkids.funlearn.data.KidObject
 import com.smartkids.funlearn.data.UrduAlphabetData
 import com.smartkids.funlearn.data.UrduLetter
@@ -96,7 +98,7 @@ fun UrduScreen(
                 cont.invokeOnCancellation { voiceEngine.stopSpeaking() }
             }
             if (!isAutoPlaying) break
-            delay(450L)
+            delay(KidSpeed.gap(450L))
         }
         if (isAutoPlaying) {
             voiceEngine.playCheerSound()
@@ -115,32 +117,14 @@ fun UrduScreen(
             )
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Clean Top Header
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = Color.White,
-                shadowElevation = 4.dp
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "اردو حروفِ تہجی 🌙",
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color(0xFF2C3E50)
-                    )
-                    Text(
-                        text = "پلے بٹن دبائیں یا کسی بھی حرف پر کلک کریں!",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0984E3)
-                    )
-                }
-            }
+            // Premium gradient header with speed control
+            KidsHeader(
+                title = "اردو حروفِ تہجی 🌙",
+                subtitle = "پلے بٹن دبائیں یا کسی بھی حرف پر کلک کریں!",
+                accent = Color(0xFF0984E3),
+                voiceEngine = voiceEngine,
+                titleSize = 24.sp
+            )
 
             // Grid of 37 Urdu Letters (Right-to-Left RTL for Urdu Qaida)
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {

@@ -54,7 +54,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.smartkids.funlearn.audio.KidSpeed
 import com.smartkids.funlearn.audio.KidsVoiceEngine
+import com.smartkids.funlearn.ui.components.KidsHeader
 import com.smartkids.funlearn.data.NumberItem
 import com.smartkids.funlearn.data.NumbersData
 import com.smartkids.funlearn.ui.components.BouncingLetterTile
@@ -98,7 +100,7 @@ fun NumbersScreen(
                 cont.invokeOnCancellation { voiceEngine.stopSpeaking() }
             }
             if (!isAutoPlaying) break
-            delay(400L)
+            delay(KidSpeed.gap(400L))
         }
         if (isAutoPlaying) {
             voiceEngine.playCheerSound()
@@ -117,32 +119,14 @@ fun NumbersScreen(
             )
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Clean Top Header
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = Color.White,
-                shadowElevation = 4.dp
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "Counting 1 to 100 🔢",
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color(0xFF2C3E50)
-                    )
-                    Text(
-                        text = "Tap Play to count 1, 2, 3... or scroll 1 to 100 👇",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFFE17055)
-                    )
-                }
-            }
+            // Premium gradient header with speed control
+            KidsHeader(
+                title = "Counting 1 to 100 🔢",
+                subtitle = "Tap Play to count 1, 2, 3... or scroll 1 to 100 👇",
+                accent = Color(0xFFF0932B),
+                voiceEngine = voiceEngine,
+                titleSize = 22.sp
+            )
 
             // Continuous Scrollable Grid of Counting 1 to 100 (Left-to-Right LTR)
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {

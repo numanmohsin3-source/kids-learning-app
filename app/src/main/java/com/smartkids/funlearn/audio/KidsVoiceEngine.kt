@@ -37,7 +37,7 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
             tts?.apply {
                 // Warm child-friendly pitch + calm slow speaking rate so small children understand clearly
                 setPitch(1.30f)
-                setSpeechRate(RATE_NORMAL_KID)
+                setSpeechRate(KidSpeed.rate(RATE_NORMAL_KID))
                 language = Locale.US
 
                 val pkLocale = Locale("ur", "PK")
@@ -111,7 +111,7 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
             if (onComplete != null) {
                 mainHandler.postDelayed({
                     if (activeToken == token) onComplete()
-                }, 900)
+                }, KidSpeed.gap(900L))
             }
             return
         }
@@ -126,7 +126,7 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
             stop()
             try {
                 language = targetLocale
-                setSpeechRate(speechRate)
+                setSpeechRate(KidSpeed.rate(speechRate))
             } catch (_: Exception) {
                 language = Locale.US
             }
@@ -176,7 +176,7 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
             if (onComplete != null) {
                 mainHandler.postDelayed({
                     if (activeToken == token) onComplete()
-                }, 1100)
+                }, KidSpeed.gap(1100L))
             }
             return
         }
@@ -209,21 +209,21 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
             })
 
             if (!introText.isNullOrBlank()) {
-                setSpeechRate(RATE_NORMAL_KID)
+                setSpeechRate(KidSpeed.rate(RATE_NORMAL_KID))
                 speak(cleanTextForSpeech(introText), TextToSpeech.QUEUE_FLUSH, null, "kid_intro_$token")
-                playSilentUtterance(480L, TextToSpeech.QUEUE_ADD, "kid_gap_intro_$token")
+                playSilentUtterance(KidSpeed.gap(480L), TextToSpeech.QUEUE_ADD, "kid_gap_intro_$token")
             } else {
                 playSilentUtterance(60L, TextToSpeech.QUEUE_FLUSH, "kid_gap_start_$token")
             }
 
             // Enqueue each letter at calm RATE_SPELL_LETTER with 380ms silence gap in between
-            setSpeechRate(RATE_SPELL_LETTER)
+            setSpeechRate(KidSpeed.rate(RATE_SPELL_LETTER))
             letters.forEachIndexed { idx, ch ->
                 speak(ch, TextToSpeech.QUEUE_ADD, null, "kid_ch_${token}_$idx")
-                playSilentUtterance(380L, TextToSpeech.QUEUE_ADD, "kid_gap_${token}_$idx")
+                playSilentUtterance(KidSpeed.gap(380L), TextToSpeech.QUEUE_ADD, "kid_gap_${token}_$idx")
             }
 
-            setSpeechRate(RATE_NORMAL_KID)
+            setSpeechRate(KidSpeed.rate(RATE_NORMAL_KID))
             speak(cleanWord, TextToSpeech.QUEUE_ADD, null, finalId)
         }
     }

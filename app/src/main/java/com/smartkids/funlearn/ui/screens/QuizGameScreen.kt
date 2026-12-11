@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smartkids.funlearn.audio.KidsVoiceEngine
+import com.smartkids.funlearn.ui.components.KidsHeader
 import com.smartkids.funlearn.data.QuestionCategory
 import com.smartkids.funlearn.data.QuizBank
 import com.smartkids.funlearn.data.QuizQuestion
@@ -104,32 +105,14 @@ fun QuizGameScreen(
             )
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Clean Top Header (Buttons moved to bottom per user request!)
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = Color.White,
-                shadowElevation = 4.dp
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "🎮 Balloon Pop IQ Quiz! 🎈",
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color(0xFF6C5CE7)
-                    )
-                    Text(
-                        text = "Islamic, Quran, Pakistan, GK, Tech & Math!",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFFE17055)
-                    )
-                }
-            }
+            // Premium gradient header with speed control
+            KidsHeader(
+                title = "🎮 Balloon Pop IQ Quiz! 🎈",
+                subtitle = "Islamic, Quran, Pakistan, GK, Tech & Math!",
+                accent = Color(0xFF6C5CE7),
+                voiceEngine = voiceEngine,
+                titleSize = 22.sp
+            )
 
             // Scrollable Content
             Column(

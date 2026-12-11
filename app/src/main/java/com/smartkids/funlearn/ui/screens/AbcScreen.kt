@@ -47,7 +47,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.smartkids.funlearn.audio.KidSpeed
 import com.smartkids.funlearn.audio.KidsVoiceEngine
+import com.smartkids.funlearn.ui.components.KidsHeader
 import com.smartkids.funlearn.data.AlphabetData
 import com.smartkids.funlearn.data.AlphabetLetter
 import com.smartkids.funlearn.ui.components.AnimatedObjectTheater
@@ -91,7 +93,7 @@ fun AbcScreen(
                 cont.invokeOnCancellation { voiceEngine.stopSpeaking() }
             }
             if (!isAutoPlaying) break
-            delay(420L)
+            delay(KidSpeed.gap(420L))
         }
         if (isAutoPlaying) {
             voiceEngine.playCheerSound()
@@ -110,32 +112,14 @@ fun AbcScreen(
             )
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Clean Top Header
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = Color.White,
-                shadowElevation = 4.dp
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "English ABC 🍎",
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color(0xFF2C3E50)
-                    )
-                    Text(
-                        text = "Tap Play to listen A, B, C... or tap any letter!",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = Color(0xFFE17055)
-                    )
-                }
-            }
+            // Premium gradient header with speed control
+            KidsHeader(
+                title = "English ABC 🍎",
+                subtitle = "Tap Play to listen A, B, C... or tap any letter!",
+                accent = Color(0xFFFF6B6B),
+                voiceEngine = voiceEngine,
+                titleSize = 22.sp
+            )
 
             // Grid of 26 Bouncing Letters (Left-to-Right LTR)
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
