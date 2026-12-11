@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.smartkids.funlearn.audio.KidSpeed
 import com.smartkids.funlearn.audio.KidsVoiceEngine
 import com.smartkids.funlearn.data.KidObject
 
@@ -480,7 +481,7 @@ fun AnimatedStageArea(
         initialValue = -140f,
         targetValue = 140f,
         animationSpec = infiniteRepeatable(
-            animation = tween(2800, easing = LinearEasing),
+            animation = tween(KidSpeed.anim(2800), easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "flyX"
@@ -489,7 +490,7 @@ fun AnimatedStageArea(
         initialValue = 40f,
         targetValue = -40f,
         animationSpec = infiniteRepeatable(
-            animation = tween(2800, easing = LinearEasing),
+            animation = tween(KidSpeed.anim(2800), easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "flyY"
@@ -500,7 +501,7 @@ fun AnimatedStageArea(
         initialValue = -130f,
         targetValue = 130f,
         animationSpec = infiniteRepeatable(
-            animation = tween(3200, easing = LinearEasing),
+            animation = tween(KidSpeed.anim(3200), easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "walkX"
@@ -509,7 +510,7 @@ fun AnimatedStageArea(
         initialValue = -8f,
         targetValue = 8f,
         animationSpec = infiniteRepeatable(
-            animation = tween(220, easing = FastOutSlowInEasing),
+            animation = tween(KidSpeed.anim(220), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "walkWiggle"
@@ -520,7 +521,7 @@ fun AnimatedStageArea(
         initialValue = -150f,
         targetValue = 150f,
         animationSpec = infiniteRepeatable(
-            animation = tween(2400, easing = LinearEasing),
+            animation = tween(KidSpeed.anim(2400), easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "driveX"
@@ -531,7 +532,7 @@ fun AnimatedStageArea(
         initialValue = -25f,
         targetValue = 25f,
         animationSpec = infiniteRepeatable(
-            animation = tween(650, easing = FastOutSlowInEasing),
+            animation = tween(KidSpeed.anim(650), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "bounceY"
@@ -540,7 +541,7 @@ fun AnimatedStageArea(
         initialValue = 0.92f,
         targetValue = 1.14f,
         animationSpec = infiniteRepeatable(
-            animation = tween(650, easing = FastOutSlowInEasing),
+            animation = tween(KidSpeed.anim(650), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "squishScale"

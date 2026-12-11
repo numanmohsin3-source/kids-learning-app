@@ -4,12 +4,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.smartkids.funlearn.audio.KidSpeed
 import com.smartkids.funlearn.audio.KidsVoiceEngine
 import com.smartkids.funlearn.ui.screens.AbcScreen
 import com.smartkids.funlearn.ui.screens.BodyPartsScreen
@@ -35,6 +38,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        KidSpeed.init(this)
         voiceEngine = KidsVoiceEngine(this)
 
         setContent {
@@ -68,7 +72,9 @@ fun KidsAppNavigation(voiceEngine: KidsVoiceEngine) {
         currentScreen = Screen.HOME
     }
 
-    when (currentScreen) {
+    // Soft fade between sections for a smoother, premium feel
+    Crossfade(targetState = currentScreen, animationSpec = tween(KidSpeed.anim(280)), label = "screen") { screen ->
+    when (screen) {
         Screen.HOME -> HomeScreen(
             voiceEngine = voiceEngine,
             onNavigateAbc = {
@@ -138,5 +144,6 @@ fun KidsAppNavigation(voiceEngine: KidsVoiceEngine) {
                 currentScreen = Screen.HOME
             }
         )
+    }
     }
 }

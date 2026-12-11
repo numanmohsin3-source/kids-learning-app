@@ -62,7 +62,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.smartkids.funlearn.audio.KidSpeed
 import com.smartkids.funlearn.audio.KidsVoiceEngine
+import com.smartkids.funlearn.ui.components.KidsHeader
 import com.smartkids.funlearn.data.BodyAnimType
 import com.smartkids.funlearn.data.BodyPartItem
 import com.smartkids.funlearn.data.BodyPartsData
@@ -84,32 +86,14 @@ fun BodyPartsScreen(
             )
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Top Header
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = Color.White,
-                shadowElevation = 4.dp
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "Body Parts 👀 💪",
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color(0xFF2C3E50)
-                    )
-                    Text(
-                        text = "جسم کے حصے • Tap Word or Spell button to listen!",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFFE84393)
-                    )
-                }
-            }
+            // Premium gradient header with speed control
+            KidsHeader(
+                title = "Body Parts 👀 💪",
+                subtitle = "جسم کے حصے • Tap Word or Spell button to listen!",
+                accent = Color(0xFFE84393),
+                voiceEngine = voiceEngine,
+                titleSize = 22.sp
+            )
 
             // 2-Column Animated Body Parts Grid
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -240,7 +224,7 @@ fun AnimatedBodyIcon(
         initialValue = 0.88f,
         targetValue = 1.22f,
         animationSpec = infiniteRepeatable(
-            animation = tween(550, easing = FastOutSlowInEasing),
+            animation = tween(KidSpeed.anim(550), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "scaleBeat"
@@ -249,7 +233,7 @@ fun AnimatedBodyIcon(
         initialValue = -16f,
         targetValue = 16f,
         animationSpec = infiniteRepeatable(
-            animation = tween(420, easing = FastOutSlowInEasing),
+            animation = tween(KidSpeed.anim(420), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "rotateWave"
@@ -258,7 +242,7 @@ fun AnimatedBodyIcon(
         initialValue = -14f,
         targetValue = 14f,
         animationSpec = infiniteRepeatable(
-            animation = tween(900, easing = LinearEasing),
+            animation = tween(KidSpeed.anim(900), easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "walkOffset"
@@ -267,7 +251,7 @@ fun AnimatedBodyIcon(
         initialValue = -6f,
         targetValue = 6f,
         animationSpec = infiniteRepeatable(
-            animation = tween(700, easing = FastOutSlowInEasing),
+            animation = tween(KidSpeed.anim(700), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "bounceY"
@@ -276,7 +260,7 @@ fun AnimatedBodyIcon(
         initialValue = 1f,
         targetValue = 0.72f,
         animationSpec = infiniteRepeatable(
-            animation = tween(850, easing = FastOutSlowInEasing),
+            animation = tween(KidSpeed.anim(850), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "blinkScaleY"
