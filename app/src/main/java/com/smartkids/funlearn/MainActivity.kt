@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.smartkids.funlearn.audio.KidSpeed
+import com.smartkids.funlearn.audio.VoiceLang
 import com.smartkids.funlearn.audio.KidsVoiceEngine
 import com.smartkids.funlearn.ui.screens.AbcScreen
 import com.smartkids.funlearn.ui.screens.BodyPartsScreen
@@ -21,6 +22,10 @@ import com.smartkids.funlearn.ui.screens.NumbersScreen
 import com.smartkids.funlearn.ui.screens.QuizGameScreen
 import com.smartkids.funlearn.ui.screens.StoryScreen
 import com.smartkids.funlearn.ui.screens.UrduScreen
+import com.smartkids.funlearn.ui.screens.DuasScreen
+import com.smartkids.funlearn.ui.screens.PoemsScreen
+import com.smartkids.funlearn.data.QuestionCategory
+import com.smartkids.funlearn.data.QuizRepository
 import com.smartkids.funlearn.ui.theme.KidsFunLearnTheme
 
 enum class Screen {
@@ -30,7 +35,9 @@ enum class Screen {
     NUMBERS,
     BODY_PARTS,
     STORY,
-    QUIZ
+    QUIZ,
+    DUAS,
+    POEMS
 }
 
 class MainActivity : ComponentActivity() {
@@ -39,7 +46,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         KidSpeed.init(this)
+        VoiceLang.init(this)
         voiceEngine = KidsVoiceEngine(this)
+
+        // Warm up the big quiz banks in the background so the quiz opens instantly
+        val appCtx = applicationContext
+        Thread {
+            QuestionCategory.entries.forEach { QuizRepository.questions(appCtx, it) }
+        }.start()
 
         setContent {
             KidsFunLearnTheme {
@@ -100,6 +114,14 @@ fun KidsAppNavigation(voiceEngine: KidsVoiceEngine) {
             onNavigateQuiz = {
                 voiceEngine.stopSpeaking()
                 currentScreen = Screen.QUIZ
+            },
+            onNavigateDuas = {
+                voiceEngine.stopSpeaking()
+                currentScreen = Screen.DUAS
+            },
+            onNavigatePoems = {
+                voiceEngine.stopSpeaking()
+                currentScreen = Screen.POEMS
             }
         )
         Screen.ABC -> AbcScreen(
@@ -138,6 +160,20 @@ fun KidsAppNavigation(voiceEngine: KidsVoiceEngine) {
             }
         )
         Screen.QUIZ -> QuizGameScreen(
+            voiceEngine = voiceEngine,
+            onBack = {
+                voiceEngine.stopSpeaking()
+                currentScreen = Screen.HOME
+            }
+        )
+        Screen.DUAS -> DuasScreen(
+            voiceEngine = voiceEngine,
+            onBack = {
+                voiceEngine.stopSpeaking()
+                currentScreen = Screen.HOME
+            }
+        )
+        Screen.POEMS -> PoemsScreen(
             voiceEngine = voiceEngine,
             onBack = {
                 voiceEngine.stopSpeaking()

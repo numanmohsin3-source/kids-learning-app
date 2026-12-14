@@ -51,12 +51,13 @@ private val speedColors = mapOf(
 )
 
 /**
- * Small speed pill shown in every screen header. Tapping it opens the big, kid-friendly picker.
+ * Small speed pill shown in every screen's bottom bar, next to the sound button. Tapping it opens the big, kid-friendly picker.
  */
 @Composable
 fun SpeedChip(
     voiceEngine: KidsVoiceEngine,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
 ) {
     var open by remember { mutableStateOf(false) }
     val level = KidSpeed.level
@@ -74,12 +75,12 @@ fun SpeedChip(
                 voiceEngine.playPopSound()
                 open = true
             }
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .padding(horizontal = if (compact) 8.dp else 10.dp, vertical = if (compact) 9.dp else 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(level.emoji, fontSize = 16.sp)
-        Spacer(Modifier.width(4.dp))
-        Text(level.badge, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Black)
+        Text(level.emoji, fontSize = if (compact) 18.sp else 16.sp)
+        Spacer(Modifier.width(if (compact) 3.dp else 4.dp))
+        Text(level.badge, color = Color.White, fontSize = if (compact) 14.sp else 13.sp, fontWeight = FontWeight.Black)
     }
 
     if (open) {

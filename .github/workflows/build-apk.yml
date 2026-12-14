@@ -122,6 +122,11 @@ jobs:
           name: "Baby Tution v${{ steps.ver.outputs.version }} 🎈⭐"
           body: |
             ## 🎈 Baby Tution v${{ steps.ver.outputs.version }}
-            - ✨ **Premium new look:** sky-gradient home, glossy 2-column game tiles with bounce, candy-gradient headers in every section, soft screen transitions.
-            - ⚡ **Speed control everywhere:** 🐢 0.6x • 🐼 0.8x • 🐰 1x • 🐆 1.25x • 🚀 1.5x — changes the voice, spelling pauses, Play All pace and animations in every section. Saved automatically.
-            - 🔋 Still battery-friendly: decorations are static, entrance animations run once.
+            - 🧠 **IQ Quiz: 11,000+ questions** – 1000+ in every topic, no question repeats until a topic is finished.
+            - 🎖️ **New Army IQ (ISSB) topic** – series, coding-decoding, directions, clocks, calendar, ranks & heroes.
+            - 🇵🇰 **Quiz speaks Urdu** – choose اردو / English / Both.
+            - ✍️ Fill in the blanks now asks "Which letter is missing?" with only one correct answer.
+            - 🎈 Animated balloons & lion mascot under the answers in every topic.
+            - 🤲 **New Duas tab** – daily masnoon duas, Qurani duas, 6 Kalimas, Azan with Urdu meaning, short Surahs, Ayat-ul-Kursi and Noorani Qaida (Arabic + Urdu).
+            - 🎵 **New Poems tab** – 31 English + 17 Urdu poems (Iqbal, Ismail Merathi, classic rhymes) read aloud line by line.
+            - ⚡ Speed button moved to the bottom bar next to the sound button; header no longer hides under the status bar.

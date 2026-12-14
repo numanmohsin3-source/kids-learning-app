@@ -1,5 +1,7 @@
 package com.smartkids.funlearn.ui.screens
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import com.smartkids.funlearn.ui.components.SpeedChip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -231,7 +233,8 @@ fun StoryScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                        .navigationBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -265,29 +268,35 @@ fun StoryScreen(
                         )
                     }
 
-                    IconButton(
-                        onClick = {
-                            voiceEngine.playCheerSound()
-                            if (isUrduMode) {
-                                voiceEngine.speakUrduHaroof(
-                                    "",
-                                    "آئیں پیاری اور سبق آموز کہانیاں پڑھیں اور سنیں!",
-                                    "Aayein pyari aur sabaq aamoz kahaniyan parhein aur sunein!"
-                                )
-                            } else {
-                                voiceEngine.speakCute("Story time! Tap any story to read and listen with a wonderful moral!")
-                            }
-                        },
-                        modifier = Modifier
-                            .size(50.dp)
-                            .background(Color(0xFFFF9F43), CircleShape)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.VolumeUp,
-                            contentDescription = "Sound",
-                            tint = Color.White,
-                            modifier = Modifier.size(26.dp)
-                        )
+                        SpeedChip(voiceEngine = voiceEngine, compact = true)
+                        IconButton(
+                            onClick = {
+                                voiceEngine.playCheerSound()
+                                if (isUrduMode) {
+                                    voiceEngine.speakUrduHaroof(
+                                        "",
+                                        "آئیں پیاری اور سبق آموز کہانیاں پڑھیں اور سنیں!",
+                                        "Aayein pyari aur sabaq aamoz kahaniyan parhein aur sunein!"
+                                    )
+                                } else {
+                                    voiceEngine.speakCute("Story time! Tap any story to read and listen with a wonderful moral!")
+                                }
+                            },
+                            modifier = Modifier
+                                .size(50.dp)
+                                .background(Color(0xFFFF9F43), CircleShape)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.VolumeUp,
+                                contentDescription = "Sound",
+                                tint = Color.White,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
                     }
                 }
             }

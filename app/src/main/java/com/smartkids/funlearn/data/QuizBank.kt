@@ -5,6 +5,7 @@ enum class QuestionCategory(val title: String, val badge: String, val colorHex: 
     PAKISTAN("Pakistan", "🇵🇰", 0xFF009432),
     GENERAL_KNOWLEDGE("General Knowledge", "🌍", 0xFF0984E3),
     TECHNICAL_TECH("Technical & Science", "💻", 0xFF8E44AD),
+    ARMY_IQ("Army IQ (ISSB)", "🎖️", 0xFF2D6A4F),
     FILL_IN_BLANKS("Fill in the Blanks", "✍️", 0xFFFF6B6B),
     MATH_OPERATIONS("Math (+, -, ×, ÷)", "🧮", 0xFF2E86DE),
     SPELLING_PHONICS("Spelling & Phonics", "🔤", 0xFFFF9F43),
@@ -22,11 +23,16 @@ data class QuizQuestion(
     val visualHint: String,
     val options: List<String>,
     val correctAnswer: String,
-    val explanationVoice: String
+    val explanationVoice: String,
+    /** Urdu sentence spoken for the question (falls back to questionUrdu). */
+    val promptVoiceUrdu: String = "",
+    /** Urdu explanation spoken after a correct answer. */
+    val explanationUrdu: String = ""
 )
 
-object QuizBank {
-    val allQuestions = listOf(
+/** The original hand-written questions (v1.0 – v1.8). The big banks live in assets/quiz/*.json. */
+object LegacyQuizBank {
+    val questions = listOf(
         // ==========================================
         // 1. ISLAMIC & QURAN PAK (اسلامیات اور قرآن پاک)
         // ==========================================

@@ -1,5 +1,7 @@
 package com.smartkids.funlearn.ui.screens
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import com.smartkids.funlearn.ui.components.SpeedChip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -167,7 +169,8 @@ fun UrduScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                        .navigationBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -225,26 +228,32 @@ fun UrduScreen(
                     }
 
                     // Sound / Recitation Button (Bottom Right)
-                    IconButton(
-                        onClick = {
-                            isAutoPlaying = false
-                            voiceEngine.playCheerSound()
-                            voiceEngine.speakUrduHaroof(
-                                letterNameUrdu = "",
-                                wordUrdu = "الف، بے، پے، تے، ٹے! اردو حروفِ تہجی سیکھیں!",
-                                fallbackRomanPhrase = "Alif, Bay, Pay, Tay, Ttay! Urdu Huroof-e-Tahajji!"
-                            )
-                        },
-                        modifier = Modifier
-                            .size(50.dp)
-                            .background(Color(0xFF55EFC4), CircleShape)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.VolumeUp,
-                            contentDescription = "Sound",
-                            tint = Color(0xFF2D3436),
-                            modifier = Modifier.size(26.dp)
-                        )
+                        SpeedChip(voiceEngine = voiceEngine, compact = true)
+                        IconButton(
+                            onClick = {
+                                isAutoPlaying = false
+                                voiceEngine.playCheerSound()
+                                voiceEngine.speakUrduHaroof(
+                                    letterNameUrdu = "",
+                                    wordUrdu = "الف، بے، پے، تے، ٹے! اردو حروفِ تہجی سیکھیں!",
+                                    fallbackRomanPhrase = "Alif, Bay, Pay, Tay, Ttay! Urdu Huroof-e-Tahajji!"
+                                )
+                            },
+                            modifier = Modifier
+                                .size(50.dp)
+                                .background(Color(0xFF55EFC4), CircleShape)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.VolumeUp,
+                                contentDescription = "Sound",
+                                tint = Color(0xFF2D3436),
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
                     }
                 }
             }

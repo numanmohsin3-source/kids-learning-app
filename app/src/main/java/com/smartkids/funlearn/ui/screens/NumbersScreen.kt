@@ -1,5 +1,7 @@
 package com.smartkids.funlearn.ui.screens
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import com.smartkids.funlearn.ui.components.SpeedChip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -170,7 +172,8 @@ fun NumbersScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                        .navigationBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -228,22 +231,28 @@ fun NumbersScreen(
                     }
 
                     // Count along sound button (Bottom Right)
-                    IconButton(
-                        onClick = {
-                            isAutoPlaying = false
-                            voiceEngine.playCheerSound()
-                            voiceEngine.speakCute("1, 2, 3, 4, 5! Let's count from 1 to 100 together!")
-                        },
-                        modifier = Modifier
-                            .size(50.dp)
-                            .background(Color(0xFFFF7675), CircleShape)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.VolumeUp,
-                            contentDescription = "Sound",
-                            tint = Color.White,
-                            modifier = Modifier.size(26.dp)
-                        )
+                        SpeedChip(voiceEngine = voiceEngine, compact = true)
+                        IconButton(
+                            onClick = {
+                                isAutoPlaying = false
+                                voiceEngine.playCheerSound()
+                                voiceEngine.speakCute("1, 2, 3, 4, 5! Let's count from 1 to 100 together!")
+                            },
+                            modifier = Modifier
+                                .size(50.dp)
+                                .background(Color(0xFFFF7675), CircleShape)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.VolumeUp,
+                                contentDescription = "Sound",
+                                tint = Color.White,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
                     }
                 }
             }

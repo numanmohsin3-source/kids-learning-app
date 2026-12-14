@@ -1,5 +1,7 @@
 package com.smartkids.funlearn.ui.screens
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import com.smartkids.funlearn.ui.components.SpeedChip
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -137,7 +139,8 @@ fun BodyPartsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                        .navigationBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -171,21 +174,27 @@ fun BodyPartsScreen(
                         )
                     }
 
-                    IconButton(
-                        onClick = {
-                            voiceEngine.playCheerSound()
-                            voiceEngine.speakCute("Head, Eyes, Ears, Nose, Hands, and Feet! Let's learn Body Parts!")
-                        },
-                        modifier = Modifier
-                            .size(50.dp)
-                            .background(Color(0xFF00CEC9), CircleShape)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.VolumeUp,
-                            contentDescription = "Sound",
-                            tint = Color.White,
-                            modifier = Modifier.size(26.dp)
-                        )
+                        SpeedChip(voiceEngine = voiceEngine, compact = true)
+                        IconButton(
+                            onClick = {
+                                voiceEngine.playCheerSound()
+                                voiceEngine.speakCute("Head, Eyes, Ears, Nose, Hands, and Feet! Let's learn Body Parts!")
+                            },
+                            modifier = Modifier
+                                .size(50.dp)
+                                .background(Color(0xFF00CEC9), CircleShape)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.VolumeUp,
+                                contentDescription = "Sound",
+                                tint = Color.White,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
                     }
                 }
             }

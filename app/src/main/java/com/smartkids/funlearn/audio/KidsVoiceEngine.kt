@@ -13,6 +13,7 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
     private var tts: TextToSpeech? = TextToSpeech(context.applicationContext, this)
     private var isTtsReady = false
     private var urduLocale: Locale? = null
+    private var arabicLocale: Locale? = null
     private var toneGenerator: ToneGenerator? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private var activeToken: Long = 0L
@@ -45,6 +46,13 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
                 urduLocale = when {
                     isLanguageAvailable(pkLocale) >= TextToSpeech.LANG_AVAILABLE -> pkLocale
                     isLanguageAvailable(genericUrdu) >= TextToSpeech.LANG_AVAILABLE -> genericUrdu
+                    else -> null
+                }
+                val saArabic = Locale("ar", "SA")
+                val genericArabic = Locale("ar")
+                arabicLocale = when {
+                    isLanguageAvailable(saArabic) >= TextToSpeech.LANG_AVAILABLE -> saArabic
+                    isLanguageAvailable(genericArabic) >= TextToSpeech.LANG_AVAILABLE -> genericArabic
                     else -> null
                 }
             }
@@ -292,6 +300,59 @@ class KidsVoiceEngine(context: Context) : TextToSpeech.OnInitListener {
             speakInternal(urduText, urLoc, RATE_STORY_KID, onComplete)
         } else {
             speakInternal(romanFallback, Locale.US, RATE_STORY_KID, onComplete)
+        }
+    }
+
+    /** True when the phone has an Urdu text-to-speech voice installed. */
+    val hasUrduVoice: Boolean get() = urduLocale != null
+
+    /** True when the phone has an Arabic text-to-speech voice installed. */
+    val hasArabicVoice: Boolean get() = arabicLocale != null
+
+    /**
+     * Speaks a sentence in Urdu, English or both (Urdu first), following the saved quiz
+     * voice setting. If no Urdu voice is installed, English is used instead.
+     */
+    fun speakBilingual(
+        urdu: String,
+        english: String,
+        mode: VoiceLangMode = VoiceLang.mode,
+        onComplete: (() -> Unit)? = null
+    ) {
+        val urLoc = urduLocale
+        when {
+            mode == VoiceLangMode.ENGLISH || urLoc == null || urdu.isBlank() ->
+                speakInternal(english, Locale.US, RATE_NORMAL_KID, onComplete)
+            mode == VoiceLangMode.URDU ->
+                speakInternal(urdu, urLoc, RATE_NORMAL_KID, onComplete)
+            else -> speakInternal(urdu, urLoc, RATE_NORMAL_KID) {
+                mainHandler.postDelayed({
+                    speakInternal(english, Locale.US, RATE_NORMAL_KID, onComplete)
+                }, KidSpeed.gap(350L))
+            }
+        }
+    }
+
+    /** Speaks plain Urdu text (Urdu voice), falling back to the given Roman/English text. */
+    fun speakUrdu(urdu: String, fallback: String, onComplete: (() -> Unit)? = null) {
+        val urLoc = urduLocale
+        if (urLoc != null && urdu.isNotBlank()) speakInternal(urdu, urLoc, RATE_STORY_KID, onComplete)
+        else speakInternal(fallback, Locale.US, RATE_STORY_KID, onComplete)
+    }
+
+    /**
+     * Speaks Arabic (duas, Azan, Qaida) with the Arabic voice at a slow, clear pace.
+     * Quranic pause/annotation marks are removed first so the voice does not stumble.
+     */
+    fun speakArabic(arabic: String, fallback: String, onComplete: (() -> Unit)? = null) {
+        val arLoc = arabicLocale
+        if (arLoc != null && arabic.isNotBlank()) {
+            val clean = arabic
+                .replace("ٱ", "ا")
+                .replace(Regex("[\u06D6-\u06ED\u08F0-\u08FF]"), "")
+            speakInternal(clean, arLoc, RATE_SPELL_LETTER, onComplete)
+        } else {
+            speakInternal(fallback, Locale.US, RATE_SPELL_LETTER, onComplete)
         }
     }
 

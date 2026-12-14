@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +28,8 @@ import androidx.compose.ui.unit.sp
 import com.smartkids.funlearn.audio.KidsVoiceEngine
 
 /**
- * Premium candy-gradient header used by every section, with soft bubbles and the speed control.
+ * Premium candy-gradient header used by every section, with soft bubbles. The gradient runs under the status bar; text stays below it.
+ * The speed control now lives in each screen's bottom bar, next to the sound button.
  * Static drawing only (no infinite animation), so it costs no battery.
  */
 @Composable
@@ -62,6 +64,7 @@ fun KidsHeader(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .statusBarsPadding()
                 .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -74,7 +77,7 @@ fun KidsHeader(
                     textAlign = TextAlign.Center,
                     shadow = Shadow(Color.Black.copy(alpha = 0.25f), Offset(0f, 3f), 6f)
                 ),
-                modifier = Modifier.padding(horizontal = 56.dp)
+                modifier = Modifier.padding(horizontal = 8.dp)
             )
             Text(
                 text = subtitle,
@@ -85,12 +88,5 @@ fun KidsHeader(
                 modifier = Modifier.padding(top = 2.dp)
             )
         }
-
-        SpeedChip(
-            voiceEngine = voiceEngine,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 10.dp, end = 10.dp)
-        )
     }
 }

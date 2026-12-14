@@ -1,5 +1,6 @@
 package com.smartkids.funlearn.ui.screens
 
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -69,7 +70,9 @@ fun HomeScreen(
     onNavigateNumbers: () -> Unit,
     onNavigateBodyParts: () -> Unit,
     onNavigateStory: () -> Unit,
-    onNavigateQuiz: () -> Unit
+    onNavigateQuiz: () -> Unit,
+    onNavigateDuas: () -> Unit,
+    onNavigatePoems: () -> Unit
 ) {
     var mascotPop by remember { mutableStateOf(false) }
     val mascotScale by animateFloatAsState(
@@ -122,6 +125,18 @@ fun HomeScreen(
             voiceEngine.playCheerSound()
             voiceEngine.speakCute("Quiz game! Let's learn and score points!")
             onNavigateQuiz()
+        },
+        HomeTile("🤲", "Duas", "دعائیں و قاعدہ", "عربی • اردو",
+            listOf(Color(0xFF55EFC4), Color(0xFF10AC84))) {
+            voiceEngine.playPopSound()
+            voiceEngine.speakCute("Daily duas, Azan and Noorani Qaida!")
+            onNavigateDuas()
+        },
+        HomeTile("🎵", "Poems", "بچوں کی نظمیں", "EN • اردو",
+            listOf(Color(0xFFFF9FF3), Color(0xFFE84393))) {
+            voiceEngine.playPopSound()
+            voiceEngine.speakCute("Poem time! English and Urdu poems!")
+            onNavigatePoems()
         }
     )
 
@@ -154,6 +169,7 @@ fun HomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .systemBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp, vertical = 14.dp)
         ) {
