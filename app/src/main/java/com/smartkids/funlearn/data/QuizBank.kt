@@ -30,7 +30,7 @@ data class QuizQuestion(
     val explanationUrdu: String = ""
 )
 
-/** The original hand-written questions (v1.0 – v1.8). The big banks live in assets/quiz/*.json. */
+/** The original hand-written questions (v1.0 – v1.8). The big banks live in the assets "quiz" folder (one JSON file per topic). */
 object LegacyQuizBank {
     val questions = listOf(
         // ==========================================
